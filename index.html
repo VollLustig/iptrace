@@ -57,7 +57,6 @@
       position: relative;
     }
 
-    /* Background blood canvas behind page content */
     #blood-canvas {
       position: fixed;
       inset: 0;
@@ -737,8 +736,8 @@
 
     <p class="hero-sub" data-parallax="sub">
       <strong>iptrace</strong> dossier and dark-telemetry interface—built around sharp crimson contrast,
-      active background blood droplets, scroll-linked depth layers, live Discord status sync, and a working command shell.
-      All sample record entries below are fictional placeholders.
+      falling blood droplets with sticky rain-like drops, scroll-linked depth layers, live Discord status sync,
+      and a working command shell. All sample record entries below are fictional placeholders.
     </p>
 
     <div class="cta-row">
@@ -825,7 +824,7 @@
         </p>
         <div class="kv-list">
           <div class="kv-row"><span class="kv-key">SHELL</span><span class="kv-val">INTERACTIVE</span></div>
-          <div class="kv-row"><span class="kv-key">CANVAS</span><span class="kv-val">CRIMSON PARTICLES</span></div>
+          <div class="kv-row"><span class="kv-key">CANVAS</span><span class="kv-val">DRIPS + STICKY RAIN</span></div>
           <div class="kv-row"><span class="kv-key">DATA</span><span class="kv-val">FICTIONAL / SELF</span></div>
         </div>
       </article>
@@ -1031,7 +1030,7 @@
     window.addEventListener("scroll", updateScrollEffects, { passive: true });
     updateScrollEffects();
 
-    // Background blood droplets & drips
+    // Background blood droplets, drips & sticky rain drops
     const canvas = document.getElementById("blood-canvas");
     const ctx = canvas ? canvas.getContext("2d") : null;
     let width = canvas ? (canvas.width = window.innerWidth) : 0;
@@ -1045,7 +1044,9 @@
       });
 
       const drops = [];
-      const MAX_DROPS = 130;
+      const stickyDrops = [];
+      const MAX_DROPS = 115;
+      const MAX_STICKY = 28;
 
       function createDrop(x = Math.random() * width, y = Math.random() * -height, speedBoost = 0) {
         const isDrip = Math.random() > 0.62;
@@ -1060,8 +1061,27 @@
         };
       }
 
+      function createStickyDrop(x = Math.random() * width, y = Math.random() * height) {
+        const radius = Math.random() * 3.4 + 2.2;
+        return {
+          x,
+          y,
+          r: radius,
+          vy: 0.08 + Math.random() * 0.14,
+          vx: (Math.random() - 0.5) * 0.06,
+          alpha: Math.random() * 0.35 + 0.35,
+          stickTimer: 110 + Math.floor(Math.random() * 190),
+          sliding: false,
+          trailLen: 0
+        };
+      }
+
       for (let i = 0; i < MAX_DROPS; i++) {
         drops.push(createDrop(Math.random() * width, Math.random() * height));
+      }
+
+      for (let i = 0; i < MAX_STICKY; i++) {
+        stickyDrops.push(createStickyDrop());
       }
 
       window.addEventListener("mousemove", (e) => {
@@ -1070,12 +1090,20 @@
             drops.push(createDrop(e.clientX + (Math.random() - 0.5) * 18, e.clientY, 1.15));
           }
         }
+        if (stickyDrops.length < MAX_STICKY + 12 && Math.random() > 0.65) {
+          stickyDrops.push(createStickyDrop(e.clientX + (Math.random() - 0.5) * 24, e.clientY + (Math.random() - 0.5) * 24));
+        }
       }, { passive: true });
 
       window.triggerSurge = function triggerSurge() {
         surgeBoost = 20;
         for (let i = 0; i < 45; i++) {
           drops.push(createDrop(Math.random() * width, -10 - Math.random() * 120, Math.random() * 4 + 2));
+        }
+        for (let i = 0; i < 12; i++) {
+          if (stickyDrops.length < MAX_STICKY + 20) {
+            stickyDrops.push(createStickyDrop(Math.random() * width, Math.random() * height));
+          }
         }
       };
 
@@ -1115,6 +1143,47 @@
               drops.splice(i, 1);
             } else {
               drops[i] = createDrop(Math.random() * width, -15, 0);
+            }
+          }
+        }
+
+        for (let i = stickyDrops.length - 1; i >= 0; i--) {
+          const s = stickyDrops[i];
+          if (s.stickTimer > 0) {
+            s.stickTimer -= 1;
+            s.y += 0.02;
+            s.x += Math.sin((s.y + i * 17) * 0.05) * 0.08;
+          } else {
+            s.sliding = true;
+            const slideSpeed = s.vy + surgeBoost * 0.025;
+            s.y += slideSpeed;
+            s.x += s.vx;
+            s.trailLen = Math.min(34, s.trailLen + slideSpeed * 0.9);
+          }
+
+          if (s.sliding && s.trailLen > 1) {
+            const trailGrad = ctx.createLinearGradient(s.x, s.y - s.trailLen, s.x, s.y);
+            trailGrad.addColorStop(0, "rgba(150, 0, 22, 0)");
+            trailGrad.addColorStop(1, `rgba(220, 14, 38, ${s.alpha * 0.65})`);
+            ctx.strokeStyle = trailGrad;
+            ctx.lineWidth = Math.max(1.2, s.r * 0.65);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y - s.trailLen);
+            ctx.lineTo(s.x, s.y);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = `rgba(235, 20, 46, ${s.alpha})`;
+          ctx.beginPath();
+          ctx.ellipse(s.x, s.y, s.r * 0.95, s.sliding ? s.r * 1.18 : s.r, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (s.y - s.trailLen > height + 25) {
+            if (stickyDrops.length > MAX_STICKY) {
+              stickyDrops.splice(i, 1);
+            } else {
+              stickyDrops[i] = createStickyDrop(Math.random() * width, Math.random() * (height * 0.75));
             }
           }
         }
