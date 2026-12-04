@@ -11,15 +11,14 @@
     :root {
       --bg: #050203;
       --panel: #0c0406;
-      --panel-2: #120508;
       --crimson: #9e0016;
       --blood: #e6122e;
       --blood-bright: #ff3b56;
       --text: #f3eaec;
       --muted: #937b81;
-      --border: rgba(230, 18, 46, 0.24);
-      --border-strong: rgba(230, 18, 46, 0.48);
-      --glow: 0 0 26px rgba(230, 18, 46, 0.34);
+      --border: rgba(230, 18, 46, 0.25);
+      --border-strong: rgba(230, 18, 46, 0.5);
+      --glow: 0 0 26px rgba(230, 18, 46, 0.36);
       --scroll: 0;
     }
 
@@ -52,27 +51,28 @@
 
     body {
       background:
-        radial-gradient(circle at 50% -5%, rgba(168, 0, 24, 0.22), transparent 52%),
-        radial-gradient(circle at 85% 35%, rgba(120, 0, 18, 0.12), transparent 45%),
+        radial-gradient(circle at 50% -5%, rgba(168, 0, 24, 0.24), transparent 55%),
+        radial-gradient(circle at 85% 35%, rgba(120, 0, 18, 0.14), transparent 45%),
         #050203;
       position: relative;
     }
 
+    /* Background blood canvas behind page content */
     #blood-canvas {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
       pointer-events: none;
-      z-index: 6;
+      z-index: 1;
     }
 
     .vignette {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 5;
-      box-shadow: inset 0 0 130px rgba(0, 0, 0, 0.94);
+      z-index: 2;
+      box-shadow: inset 0 0 135px rgba(0, 0, 0, 0.92);
     }
 
     .scroll-meter {
@@ -95,7 +95,7 @@
       align-items: center;
       padding: 0.95rem 5%;
       backdrop-filter: blur(12px);
-      background: rgba(5, 2, 3, 0.86);
+      background: rgba(5, 2, 3, 0.84);
       border-bottom: 1px solid var(--border);
     }
 
@@ -103,7 +103,7 @@
       font-family: 'Rubik Wet Paint', cursive;
       font-size: 1.4rem;
       color: var(--blood);
-      text-shadow: 0 0 16px rgba(230, 18, 46, 0.5);
+      text-shadow: 0 0 16px rgba(230, 18, 46, 0.55);
       letter-spacing: 2px;
       text-decoration: none;
     }
@@ -129,7 +129,7 @@
 
     .hero {
       position: relative;
-      z-index: 15;
+      z-index: 10;
       min-height: 78vh;
       display: flex;
       flex-direction: column;
@@ -146,8 +146,8 @@
       padding: 0.36rem 0.9rem;
       border: 1px solid var(--border-strong);
       border-radius: 4px;
-      background: rgba(158, 0, 22, 0.14);
-      color: #f28b99;
+      background: rgba(158, 0, 22, 0.16);
+      color: #f594a2;
       font-size: 0.7rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;
@@ -178,10 +178,10 @@
       line-height: 0.96;
       letter-spacing: 0.04em;
       color: transparent;
-      background: linear-gradient(180deg, #ff5e74 0%, var(--blood) 50%, #450008 100%);
+      background: linear-gradient(180deg, #ff6379 0%, var(--blood) 50%, #450008 100%);
       -webkit-background-clip: text;
       background-clip: text;
-      filter: drop-shadow(0 10px 26px rgba(180, 0, 24, 0.55));
+      filter: drop-shadow(0 10px 26px rgba(190, 0, 26, 0.6));
       animation: dripFloat 3.6s ease-in-out infinite;
       user-select: none;
     }
@@ -225,7 +225,7 @@
       gap: 0.9rem;
       justify-content: center;
       position: relative;
-      z-index: 20;
+      z-index: 15;
     }
 
     .btn {
@@ -253,7 +253,7 @@
     }
 
     .btn-ghost {
-      background: rgba(12, 4, 6, 0.9);
+      background: rgba(12, 4, 6, 0.82);
       color: var(--text);
       border: 1px solid var(--border-strong);
     }
@@ -264,10 +264,9 @@
       transform: translateY(-2px);
     }
 
-    /* Telemetry Strip */
     .telemetry-strip {
       position: relative;
-      z-index: 15;
+      z-index: 10;
       max-width: 1260px;
       margin: 0.5rem auto 0;
       padding: 0 5%;
@@ -280,11 +279,12 @@
     }
 
     .stat-tile {
-      background: rgba(12, 4, 6, 0.92);
+      background: rgba(12, 4, 6, 0.78);
       border: 1px solid var(--border);
       border-left: 3px solid var(--blood);
       border-radius: 4px;
       padding: 0.85rem 1rem;
+      backdrop-filter: blur(4px);
     }
 
     .stat-k {
@@ -303,7 +303,7 @@
 
     section {
       position: relative;
-      z-index: 15;
+      z-index: 10;
       padding: 4rem 5%;
       max-width: 1260px;
       margin: 0 auto;
@@ -317,7 +317,7 @@
       gap: 0.75rem;
       margin-bottom: 1.75rem;
       padding-bottom: 0.75rem;
-      border-bottom: 1px solid rgba(230, 18, 46, 0.16);
+      border-bottom: 1px solid rgba(230, 18, 46, 0.18);
     }
 
     .eyebrow {
@@ -349,18 +349,13 @@
       gap: 1.2rem;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 1.2rem;
-    }
-
     .card {
-      background: linear-gradient(180deg, rgba(19, 5, 8, 0.94), rgba(8, 3, 5, 0.97));
+      background: linear-gradient(180deg, rgba(19, 5, 8, 0.82), rgba(8, 3, 5, 0.88));
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 1.4rem;
       position: relative;
+      backdrop-filter: blur(4px);
       will-change: transform;
     }
 
@@ -414,12 +409,12 @@
       text-align: right;
     }
 
-    /* Dossier Table */
     .dossier-table-wrap {
-      background: rgba(10, 3, 5, 0.95);
+      background: rgba(10, 3, 5, 0.85);
       border: 1px solid var(--border);
       border-radius: 6px;
       overflow-x: auto;
+      backdrop-filter: blur(4px);
     }
 
     table {
@@ -435,7 +430,7 @@
     }
 
     th {
-      background: rgba(158, 0, 22, 0.14);
+      background: rgba(158, 0, 22, 0.16);
       color: #f59aa6;
       font-size: 0.7rem;
       letter-spacing: 0.16em;
@@ -457,13 +452,13 @@
       text-transform: uppercase;
     }
 
-    /* Discord Card */
     .dc-card {
-      background: linear-gradient(160deg, rgba(22, 5, 9, 0.95), rgba(7, 2, 4, 0.98));
+      background: linear-gradient(160deg, rgba(22, 5, 9, 0.86), rgba(7, 2, 4, 0.92));
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       padding: 1.55rem;
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.82), var(--glow);
+      backdrop-filter: blur(5px);
     }
 
     .dc-top {
@@ -570,7 +565,7 @@
     }
 
     .dc-box {
-      background: rgba(7, 2, 4, 0.88);
+      background: rgba(7, 2, 4, 0.85);
       border: 1px solid rgba(230, 18, 46, 0.18);
       border-radius: 5px;
       padding: 0.9rem;
@@ -591,13 +586,13 @@
       line-height: 1.48;
     }
 
-    /* Shell */
     .console-box {
-      background: #070204;
+      background: rgba(7, 2, 4, 0.9);
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       overflow: hidden;
       box-shadow: 0 20px 55px rgba(0, 0, 0, 0.88), var(--glow);
+      backdrop-filter: blur(5px);
     }
 
     .console-bar {
@@ -691,12 +686,13 @@
 
     footer {
       position: relative;
-      z-index: 15;
+      z-index: 10;
       text-align: center;
       padding: 2.2rem 5% 3rem;
       border-top: 1px solid var(--border);
       color: var(--muted);
       font-size: 0.78rem;
+      background: rgba(5, 2, 3, 0.78);
     }
 
     footer span {
@@ -741,7 +737,7 @@
 
     <p class="hero-sub" data-parallax="sub">
       <strong>iptrace</strong> dossier and dark-telemetry interface—built around sharp crimson contrast,
-      active particle motion, scroll-linked depth, live Discord status sync, and a working command shell.
+      active background blood droplets, scroll-linked depth layers, live Discord status sync, and a working command shell.
       All sample record entries below are fictional placeholders.
     </p>
 
@@ -982,7 +978,6 @@
     const DISCORD_USER_ID = "1470051951994605744";
     const LANYARD_URL = `https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`;
 
-    // 1. Scroll progress, HUD & parallax
     const scrollMeter = document.getElementById("scroll-meter");
     const hudScroll = document.getElementById("hud-scroll");
     const hudViewport = document.getElementById("hud-viewport");
@@ -1029,14 +1024,14 @@
           card.style.transform = `translate3d(0, ${(-centerFactor * amt).toFixed(1)}px, 0)`;
         });
 
-        surgeBoost = Math.min(26, surgeBoost + 0.35);
+        surgeBoost = Math.min(28, surgeBoost + 0.4);
       } catch (_) {}
     }
 
     window.addEventListener("scroll", updateScrollEffects, { passive: true });
     updateScrollEffects();
 
-    // 2. Visible crimson blood particles & drips
+    // Background blood droplets & drips
     const canvas = document.getElementById("blood-canvas");
     const ctx = canvas ? canvas.getContext("2d") : null;
     let width = canvas ? (canvas.width = window.innerWidth) : 0;
@@ -1050,18 +1045,18 @@
       });
 
       const drops = [];
-      const MAX_DROPS = 115;
+      const MAX_DROPS = 130;
 
       function createDrop(x = Math.random() * width, y = Math.random() * -height, speedBoost = 0) {
-        const isDrip = Math.random() > 0.65;
+        const isDrip = Math.random() > 0.62;
         return {
           x,
           y,
-          r: isDrip ? Math.random() * 3.4 + 2.1 : Math.random() * 2.1 + 1.2,
-          vy: (isDrip ? Math.random() * 2.4 + 1.5 : Math.random() * 1.6 + 0.8) + speedBoost,
-          vx: (Math.random() - 0.5) * 0.5,
-          alpha: Math.random() * 0.45 + 0.35,
-          tail: isDrip ? Math.random() * 18 + 9 : Math.random() * 8 + 4
+          r: isDrip ? Math.random() * 3.6 + 2.2 : Math.random() * 2.2 + 1.2,
+          vy: (isDrip ? Math.random() * 2.5 + 1.5 : Math.random() * 1.6 + 0.85) + speedBoost,
+          vx: (Math.random() - 0.5) * 0.55,
+          alpha: Math.random() * 0.45 + 0.42,
+          tail: isDrip ? Math.random() * 22 + 10 : Math.random() * 9 + 4
         };
       }
 
@@ -1071,16 +1066,16 @@
 
       window.addEventListener("mousemove", (e) => {
         for (let i = 0; i < 2; i++) {
-          if (drops.length < MAX_DROPS + 50) {
-            drops.push(createDrop(e.clientX + (Math.random() - 0.5) * 18, e.clientY, 1.1));
+          if (drops.length < MAX_DROPS + 55) {
+            drops.push(createDrop(e.clientX + (Math.random() - 0.5) * 18, e.clientY, 1.15));
           }
         }
       }, { passive: true });
 
       window.triggerSurge = function triggerSurge() {
-        surgeBoost = 18;
-        for (let i = 0; i < 40; i++) {
-          drops.push(createDrop(Math.random() * width, -10 - Math.random() * 120, Math.random() * 3.8 + 2));
+        surgeBoost = 20;
+        for (let i = 0; i < 45; i++) {
+          drops.push(createDrop(Math.random() * width, -10 - Math.random() * 120, Math.random() * 4 + 2));
         }
       };
 
@@ -1094,13 +1089,13 @@
 
         for (let i = drops.length - 1; i >= 0; i--) {
           const d = drops[i];
-          d.y += d.vy + surgeBoost * 0.065;
+          d.y += d.vy + surgeBoost * 0.07;
           d.x += d.vx;
 
           const grad = ctx.createLinearGradient(d.x, d.y - d.tail, d.x, d.y + d.r);
-          grad.addColorStop(0, "rgba(140, 0, 20, 0)");
-          grad.addColorStop(0.6, `rgba(205, 10, 34, ${d.alpha * 0.78})`);
-          grad.addColorStop(1, `rgba(255, 36, 66, ${d.alpha})`);
+          grad.addColorStop(0, "rgba(150, 0, 22, 0)");
+          grad.addColorStop(0.6, `rgba(215, 12, 36, ${d.alpha * 0.82})`);
+          grad.addColorStop(1, `rgba(255, 42, 72, ${d.alpha})`);
 
           ctx.strokeStyle = grad;
           ctx.lineWidth = d.r;
@@ -1110,9 +1105,9 @@
           ctx.lineTo(d.x, d.y);
           ctx.stroke();
 
-          ctx.fillStyle = `rgba(240, 22, 48, ${d.alpha})`;
+          ctx.fillStyle = `rgba(245, 26, 52, ${d.alpha})`;
           ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r * 0.9, 0, Math.PI * 2);
+          ctx.arc(d.x, d.y, d.r * 0.95, 0, Math.PI * 2);
           ctx.fill();
 
           if (d.y - d.tail > height + 20) {
@@ -1132,7 +1127,6 @@
       window.triggerSurge = function () {};
     }
 
-    // 3. Discord Profile Sync (with graceful fallback when untracked on Lanyard)
     const avatarEl = document.getElementById("dc-avatar");
     const dotEl = document.getElementById("dc-dot");
     const displayEl = document.getElementById("dc-display");
@@ -1242,7 +1236,6 @@
     loadDiscordProfile();
     setInterval(loadDiscordProfile, 15000);
 
-    // 4. Interactive Command Shell
     const outputEl = document.getElementById("console-output");
     const formEl = document.getElementById("console-form");
     const inputEl = document.getElementById("console-input");
