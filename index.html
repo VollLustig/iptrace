@@ -1,8 +1,815 @@
-<script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPTRACE // ARCHIVE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik+Wet+Paint&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050203;
+      --bg-elev: #0d0507;
+      --crimson: #a80018;
+      --blood: #e6122e;
+      --blood-soft: #ff5c72;
+      --text: #f2e8ea;
+      --muted: #8f777c;
+      --border: rgba(230, 18, 46, 0.25);
+      --glow: 0 0 24px rgba(230, 18, 46, 0.36);
+      --scroll: 0;
+    }
+
+    body[data-theme="crimson"] {
+      --crimson: #8f0014;
+      --blood: #c90e26;
+      --blood-soft: #f0485e;
+    }
+
+    body[data-theme="void"] {
+      --crimson: #61000e;
+      --blood: #9e0a1e;
+      --blood-soft: #d6384d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      scroll-behavior: smooth;
+      background-color: #050203;
+      color: #f2e8ea;
+      font-family: 'JetBrains Mono', monospace;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(168, 0, 24, 0.18), transparent 55%),
+        radial-gradient(circle at 15% 45%, rgba(100, 0, 14, 0.12), transparent 45%),
+        #050203;
+      position: relative;
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.015) 0px,
+        rgba(255, 255, 255, 0.015) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      opacity: 0.28;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.96);
+    }
+
+    #blood-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .scroll-meter {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #4d000a, var(--blood), var(--blood-soft));
+      box-shadow: var(--glow);
+      z-index: 50;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 6%;
+      backdrop-filter: blur(12px);
+      background: rgba(5, 2, 3, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-family: 'Rubik Wet Paint', cursive;
+      font-size: 1.45rem;
+      color: var(--blood);
+      text-shadow: 0 0 16px rgba(230, 18, 46, 0.5);
+      letter-spacing: 2px;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.4rem;
+      list-style: none;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--blood);
+    }
+
+    .hero {
+      position: relative;
+      z-index: 10;
+      min-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 4.5rem 6% 3.5rem;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.38rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(168, 0, 24, 0.12);
+      color: #e37483;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--blood);
+      box-shadow: 0 0 10px var(--blood);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.5; }
+    }
+
+    .blood-title-wrap {
+      position: relative;
+      transform-origin: center;
+    }
+
+    .blood-title {
+      font-family: 'Rubik Wet Paint', cursive;
+      font-size: clamp(3.8rem, 13vw, 10rem);
+      line-height: 0.95;
+      letter-spacing: 0.04em;
+      color: transparent;
+      background: linear-gradient(180deg, #ff4d64 0%, var(--blood) 48%, #4d0009 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 10px 24px rgba(168, 0, 24, 0.5));
+      animation: dripFloat 3.8s ease-in-out infinite;
+      user-select: none;
+    }
+
+    @keyframes dripFloat {
+      0%, 100% { transform: translateY(0px) skewX(0deg); }
+      50% { transform: translateY(5px) skewX(-1deg); }
+    }
+
+    .bold-statement {
+      margin-top: 1.5rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.15rem, 3vw, 2.35rem);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      max-width: 900px;
+    }
+
+    .bold-statement span {
+      color: var(--blood);
+      border-bottom: 2px solid rgba(230, 18, 46, 0.55);
+      padding-bottom: 2px;
+    }
+
+    .hero-sub {
+      margin-top: 1.15rem;
+      max-width: 640px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.92rem;
+    }
+
+    .cta-row {
+      margin-top: 2.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      z-index: 12;
+    }
+
+    .btn {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.82rem;
+      padding: 0.9rem 1.65rem;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blood), #6e0010);
+      color: #fff;
+      border: 1px solid rgba(255, 92, 114, 0.45);
+      box-shadow: var(--glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: rgba(13, 5, 7, 0.85);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--blood);
+      color: var(--blood-soft);
+      transform: translateY(-2px);
+    }
+
+    section {
+      position: relative;
+      z-index: 10;
+      padding: 4.5rem 6%;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .section-head {
+      margin-bottom: 2rem;
+    }
+
+    .eyebrow {
+      color: var(--blood);
+      font-size: 0.76rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 0.45rem;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.9rem, 4.8vw, 3.2rem);
+      text-transform: uppercase;
+      line-height: 1.04;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 1.35rem;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(22, 5, 9, 0.92), rgba(8, 3, 5, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.55rem;
+      position: relative;
+      overflow: hidden;
+      will-change: transform;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--blood), transparent);
+    }
+
+    .card-num {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 2rem;
+      color: rgba(230, 18, 46, 0.32);
+      margin-bottom: 0.45rem;
+    }
+
+    .card h3 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      margin-bottom: 0.65rem;
+      color: var(--text);
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+
+    .dc-card {
+      background: linear-gradient(160deg, rgba(24, 5, 9, 0.94), rgba(7, 2, 4, 0.97));
+      border: 1px solid rgba(230, 18, 46, 0.32);
+      border-radius: 10px;
+      padding: 1.75rem;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.8), var(--glow);
+    }
+
+    .dc-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      padding-bottom: 1.35rem;
+      border-bottom: 1px solid rgba(230, 18, 46, 0.2);
+    }
+
+    .dc-identity {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+    }
+
+    .dc-avatar-wrap {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      flex-shrink: 0;
+    }
+
+    .dc-avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--blood);
+      background: #140407;
+    }
+
+    .dc-status-dot {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 3px solid #090305;
+      background: #6e6a6c;
+    }
+
+    .dc-status-dot.online { background: #23a55a; }
+    .dc-status-dot.idle { background: #f0b232; }
+    .dc-status-dot.dnd { background: #f23f43; }
+    .dc-status-dot.offline { background: #6e6a6c; }
+
+    .dc-display {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.45rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .dc-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .dc-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .dc-sync-pill {
+      font-size: 0.75rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 4px;
+      border: 1px solid rgba(230, 18, 46, 0.28);
+      background: rgba(230, 18, 46, 0.08);
+      color: #f2a3ae;
+    }
+
+    .dc-refresh-btn {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 0.55rem 1rem;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 92, 114, 0.45);
+      background: var(--crimson);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .dc-refresh-btn:hover {
+      background: var(--blood);
+    }
+
+    .dc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1.35rem;
+    }
+
+    .dc-box {
+      background: rgba(8, 2, 4, 0.85);
+      border: 1px solid rgba(230, 18, 46, 0.18);
+      border-radius: 6px;
+      padding: 1rem;
+    }
+
+    .dc-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--blood);
+      margin-bottom: 0.4rem;
+    }
+
+    .dc-val {
+      font-size: 0.86rem;
+      color: var(--text);
+      word-break: break-word;
+      line-height: 1.5;
+    }
+
+    .console-box {
+      background: #070204;
+      border: 1px solid rgba(230, 18, 46, 0.38);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.88), var(--glow);
+    }
+
+    .console-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 0.85rem 1.2rem;
+      background: #120408;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: #e8929e;
+    }
+
+    .cmd-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      padding: 0.95rem 1.2rem;
+      border-bottom: 1px solid rgba(230, 18, 46, 0.16);
+      background: rgba(230, 18, 46, 0.03);
+    }
+
+    .chip {
+      background: #140509;
+      color: #f5bcc4;
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.8rem;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .chip:hover, .chip.active {
+      background: var(--crimson);
+      color: #fff;
+      border-color: var(--blood);
+    }
+
+    .console-output {
+      padding: 1.3rem;
+      min-height: 220px;
+      max-height: 360px;
+      overflow-y: auto;
+      font-size: 0.86rem;
+      line-height: 1.68;
+      color: #f2e8ea;
+      white-space: pre-wrap;
+    }
+
+    .console-input-row {
+      display: flex;
+      border-top: 1px solid var(--border);
+      background: #0a0305;
+    }
+
+    .console-prefix {
+      padding: 0.9rem 0.4rem 0.9rem 1.2rem;
+      color: var(--blood);
+      font-weight: 800;
+    }
+
+    .console-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      padding: 0.9rem 1rem 0.9rem 0.3rem;
+      outline: none;
+    }
+
+    .console-run {
+      background: var(--crimson);
+      color: #fff;
+      border: none;
+      padding: 0 1.35rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+    }
+
+    .console-run:hover {
+      background: var(--blood);
+    }
+
+    footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 2.4rem 6% 3.2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    footer span {
+      color: var(--blood);
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body data-theme="blood">
+  <div class="scroll-meter" id="scroll-meter"></div>
+  <div class="vignette"></div>
+  <div class="scanlines"></div>
+  <canvas id="blood-canvas"></canvas>
+
+  <nav>
+    <a href="#" class="brand">IPTRACE</a>
+    <ul class="nav-links">
+      <li><a href="#persona">Record</a></li>
+      <li><a href="#modules">Motion</a></li>
+      <li><a href="#discord-profile">Discord</a></li>
+      <li><a href="#console">Shell</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="tag-pill">
+      <span class="pulse-dot"></span>
+      <span>NODE // IPTRACE</span>
+    </div>
+
+    <div class="blood-title-wrap" data-parallax="hero">
+      <h1 class="blood-title">IPTRACE</h1>
+    </div>
+
+    <p class="bold-statement" data-parallax="statement">
+      TRACE THE SIGNAL. <span>HOLD THE LINE.</span>
+    </p>
+
+    <p class="hero-sub" data-parallax="sub">
+      Personal dark-aesthetic page for <strong>iptrace</strong> featuring crimson particle motion,
+      scroll-reactive depth layers, live Discord presence sync, and a working command shell.
+    </p>
+
+    <div class="cta-row">
+      <a href="#console" class="btn btn-primary">Open Shell</a>
+      <button type="button" class="btn btn-ghost" id="blood-surge-btn">Blood Surge</button>
+    </div>
+  </header>
+
+  <section id="persona">
+    <div class="section-head">
+      <div class="eyebrow">// 01. OVERVIEW</div>
+      <h2 class="section-title">IPTRACE ARCHIVE</h2>
+    </div>
+
+    <div class="grid-3">
+      <article class="card">
+        <div class="card-num">01</div>
+        <h3>Handle &amp; Presence</h3>
+        <p>
+          Centered around the <strong>iptrace</strong> handle with a stark red-and-black palette, animated display
+          type, and live presence telemetry linked to Discord ID <code>1470051951994605744</code>.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-num">02</div>
+        <h3>Direct Shell</h3>
+        <p>
+          An interactive command prompt that switches themes, scrolls sections, triggers particle surges, and
+          reads live state.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-num">03</div>
+        <h3>Self-Check Lookup</h3>
+        <p>
+          Includes a joke <code>iplogger</code> command in the shell that checks only the current visitor's own
+          public IP address.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section id="modules">
+    <div class="section-head">
+      <div class="eyebrow">// 02. KINETIC LAYOUT</div>
+      <h2 class="section-title">SCROLL &amp; PARTICLE FIELD</h2>
+    </div>
+
+    <div class="grid-3">
+      <div class="card" data-scroll-shift="16">
+        <div class="card-num">A</div>
+        <h3>Scroll Offset</h3>
+        <p>
+          Scrolling moves hero layers, updates the top progress bar, and shifts panels vertically based on their
+          position in the viewport.
+        </p>
+      </div>
+
+      <div class="card" data-scroll-shift="-16">
+        <div class="card-num">B</div>
+        <h3>Crimson Droplets</h3>
+        <p>
+          Canvas droplets fall continuously and react to pointer movement, scrolling, or the <code>surge</code>
+          command.
+        </p>
+      </div>
+
+      <div class="card" data-scroll-shift="12">
+        <div class="card-num">C</div>
+        <h3>Theme States</h3>
+        <p>
+          Switch between <code>blood</code>, <code>crimson</code>, and <code>void</code> directly from the shell using
+          <code>theme &lt;name&gt;</code>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="discord-profile">
+    <div class="section-head">
+      <div class="eyebrow">// 03. LIVE DISCORD TELEMETRY</div>
+      <h2 class="section-title">DISCORD PROFILE</h2>
+    </div>
+
+    <div class="dc-card">
+      <div class="dc-top">
+        <div class="dc-identity">
+          <div class="dc-avatar-wrap">
+            <img
+              id="dc-avatar"
+              class="dc-avatar"
+              src="https://cdn.discordapp.com/embed/avatars/0.png"
+              alt="Discord Avatar"
+            />
+            <span id="dc-dot" class="dc-status-dot offline" title="Status"></span>
+          </div>
+          <div>
+            <div id="dc-display" class="dc-display">Loading Profile...</div>
+            <div id="dc-sub" class="dc-meta">@unknown · ID: 1470051951994605744</div>
+          </div>
+        </div>
+
+        <div class="dc-controls">
+          <span id="dc-sync" class="dc-sync-pill">Auto-sync: 15s</span>
+          <button type="button" id="dc-refresh-btn" class="dc-refresh-btn">Refresh Now</button>
+        </div>
+      </div>
+
+      <div class="dc-grid">
+        <div class="dc-box">
+          <div class="dc-label">Presence State</div>
+          <div id="dc-state" class="dc-val">Checking...</div>
+        </div>
+        <div class="dc-box">
+          <div class="dc-label">Custom Status</div>
+          <div id="dc-custom" class="dc-val">None</div>
+        </div>
+        <div class="dc-box">
+          <div class="dc-label">Active Activity</div>
+          <div id="dc-activity" class="dc-val">No active activity</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="console">
+    <div class="section-head">
+      <div class="eyebrow">// 04. COMMAND EXECUTION</div>
+      <h2 class="section-title">IPTRACE SHELL</h2>
+    </div>
+
+    <div class="console-box">
+      <div class="console-bar">
+        <span>root@iptrace:~#</span>
+        <span id="status-readout">THEME: BLOOD · READY</span>
+      </div>
+
+      <div class="cmd-chips">
+        <button type="button" class="chip active" data-cmd="help">help</button>
+        <button type="button" class="chip" data-cmd="whoami">whoami</button>
+        <button type="button" class="chip" data-cmd="discord">discord</button>
+        <button type="button" class="chip" data-cmd="iplogger">iplogger</button>
+        <button type="button" class="chip" data-cmd="theme crimson">theme crimson</button>
+        <button type="button" class="chip" data-cmd="surge">surge</button>
+        <button type="button" class="chip" data-cmd="clear">clear</button>
+      </div>
+
+      <div class="console-output" id="console-output">[SHELL READY] Enter a command below or select a preset. Type "help" for the full command list.</div>
+
+      <form class="console-input-row" id="console-form">
+        <span class="console-prefix">&gt;</span>
+        <input
+          type="text"
+          class="console-input"
+          id="console-input"
+          placeholder="Type command (e.g. help, discord, iplogger, theme void, scroll top)..."
+          autocomplete="off"
+        />
+        <button type="submit" class="console-run">Run</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <span>IPTRACE</span> // CLIENT-SIDE INTERFACE · PUBLIC SELF-CHECK ONLY
+  </footer>
+
+  <script>
     const DISCORD_USER_ID = "1470051951994605744";
     const LANYARD_URL = `https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`;
 
-    // 1. Scroll progress & parallax layers
     const scrollMeter = document.getElementById("scroll-meter");
     const heroWrap = document.querySelector('[data-parallax="hero"]');
     const statementEl = document.querySelector('[data-parallax="statement"]');
@@ -47,38 +854,6 @@
     window.addEventListener("scroll", updateScrollEffects, { passive: true });
     updateScrollEffects();
 
-    // 2. Reveal sections reliably (with immediate + scroll fallback)
-    const reveals = document.querySelectorAll(".reveal");
-    function revealVisibleElements() {
-      const triggerY = window.innerHeight * 0.98;
-      reveals.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= triggerY) {
-          el.classList.add("visible");
-        }
-      });
-    }
-
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("visible");
-              observer.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.02 }
-      );
-      reveals.forEach((el) => observer.observe(el));
-    }
-
-    window.addEventListener("scroll", revealVisibleElements, { passive: true });
-    window.addEventListener("resize", revealVisibleElements, { passive: true });
-    revealVisibleElements();
-
-    // 3. Crimson particle canvas
     const canvas = document.getElementById("blood-canvas");
     const ctx = canvas ? canvas.getContext("2d") : null;
     let width = canvas ? (canvas.width = window.innerWidth) : 0;
@@ -173,7 +948,6 @@
       window.triggerSurge = function () {};
     }
 
-    // 4. Live Discord Profile Sync
     const avatarEl = document.getElementById("dc-avatar");
     const dotEl = document.getElementById("dc-dot");
     const displayEl = document.getElementById("dc-display");
@@ -267,7 +1041,6 @@
     loadDiscordProfile();
     setInterval(loadDiscordProfile, 15000);
 
-    // 5. Working Command Shell
     const outputEl = document.getElementById("console-output");
     const formEl = document.getElementById("console-form");
     const inputEl = document.getElementById("console-input");
@@ -435,3 +1208,5 @@
       });
     }
   </script>
+</body>
+</html>
