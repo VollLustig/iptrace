@@ -1,1 +1,881 @@
-<h1>hello</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPTRACE // VOID TELEMETRY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik+Wet+Paint&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050203;
+      --bg-elev: #0d0507;
+      --crimson: #b8001c;
+      --blood: #ff1635;
+      --blood-dark: #450009;
+      --text: #f5ecee;
+      --muted: #9b8288;
+      --border: rgba(255, 22, 53, 0.24);
+      --glow: 0 0 28px rgba(255, 22, 53, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      overflow-x: hidden;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(184, 0, 28, 0.22), transparent 55%),
+        radial-gradient(circle at 15% 45%, rgba(120, 0, 18, 0.14), transparent 45%),
+        var(--bg);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Subtle scanlines + vignette */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.02) 0px,
+        rgba(255, 255, 255, 0.02) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      opacity: 0.35;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.95);
+    }
+
+    #blood-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Top scroll progress bar */
+    .scroll-meter {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #58000c, var(--blood), #ff6b7d);
+      box-shadow: var(--glow);
+      z-index: 50;
+    }
+
+    /* Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 6%;
+      backdrop-filter: blur(12px);
+      background: rgba(5, 2, 3, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-family: 'Rubik Wet Paint', cursive;
+      font-size: 1.45rem;
+      color: var(--blood);
+      text-shadow: 0 0 18px rgba(255, 22, 53, 0.6);
+      letter-spacing: 2px;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease, text-shadow 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--blood);
+      text-shadow: 0 0 12px rgba(255, 22, 53, 0.65);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      z-index: 10;
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 5rem 6% 4rem;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(184, 0, 28, 0.12);
+      color: #ff7a8b;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      transform: translateY(calc(var(--scroll, 0) * -28px));
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blood);
+      box-shadow: 0 0 12px var(--blood);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    .blood-title-wrap {
+      position: relative;
+      transform:
+        translate3d(0, calc(var(--scroll, 0) * -65px), 0)
+        scale(calc(1 - var(--scroll, 0) * 0.08));
+      transform-origin: center;
+    }
+
+    .blood-title {
+      font-family: 'Rubik Wet Paint', cursive;
+      font-size: clamp(3.8rem, 13vw, 10.5rem);
+      line-height: 0.95;
+      letter-spacing: 0.04em;
+      color: transparent;
+      background: linear-gradient(180deg, #ff4d64 0%, #c9001e 45%, #5c000c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 10px 26px rgba(184, 0, 28, 0.55));
+      animation: dripFloat 3.6s ease-in-out infinite;
+      user-select: none;
+    }
+
+    .blood-title::before {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      color: var(--blood);
+      opacity: 0.25;
+      transform: translate(4px, 6px);
+      filter: blur(2px);
+    }
+
+    @keyframes dripFloat {
+      0%, 100% {
+        transform: translateY(0px) skewX(0deg);
+        filter: drop-shadow(0 10px 24px rgba(255, 22, 53, 0.45));
+      }
+      50% {
+        transform: translateY(6px) skewX(-1.2deg);
+        filter: drop-shadow(0 16px 34px rgba(255, 22, 53, 0.72));
+      }
+    }
+
+    .bold-statement {
+      margin-top: 1.5rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.2rem, 3.2vw, 2.5rem);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      max-width: 900px;
+      transform: translate3d(calc(var(--scroll, 0) * 40px), calc(var(--scroll, 0) * -30px), 0);
+    }
+
+    .bold-statement span {
+      color: var(--blood);
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 22, 53, 0.55);
+      text-underline-offset: 6px;
+    }
+
+    .hero-sub {
+      margin-top: 1.2rem;
+      max-width: 640px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+      transform: translate3d(calc(var(--scroll, 0) * -35px), calc(var(--scroll, 0) * -15px), 0);
+    }
+
+    .cta-row {
+      margin-top: 2.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      z-index: 12;
+    }
+
+    .btn {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.85rem;
+      padding: 0.95rem 1.7rem;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blood), #7c0012);
+      color: #fff;
+      border: 1px solid rgba(255, 110, 130, 0.45);
+      box-shadow: var(--glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 36px rgba(255, 22, 53, 0.75);
+    }
+
+    .btn-ghost {
+      background: rgba(13, 5, 7, 0.8);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--blood);
+      color: #ff8c9b;
+      transform: translateY(-2px);
+    }
+
+    /* Sections & Scroll-driven motion */
+    section {
+      position: relative;
+      z-index: 10;
+      padding: 5.5rem 6%;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .section-head {
+      margin-bottom: 2.5rem;
+    }
+
+    .eyebrow {
+      color: var(--blood);
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      text-transform: uppercase;
+      line-height: 1.02;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.4rem;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(22, 5, 9, 0.9), rgba(8, 3, 5, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.6rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      will-change: transform;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--blood), transparent);
+      opacity: 0.75;
+    }
+
+    .card:hover {
+      border-color: rgba(255, 22, 53, 0.7);
+      box-shadow: 0 12px 35px rgba(140, 0, 20, 0.28);
+    }
+
+    .card-num {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 2.2rem;
+      color: rgba(255, 22, 53, 0.28);
+      margin-bottom: 0.5rem;
+    }
+
+    .card h3 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    /* Interactive Console */
+    .console-box {
+      background: #070204;
+      border: 1px solid rgba(255, 22, 53, 0.4);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), var(--glow);
+    }
+
+    .console-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1.2rem;
+      background: #120408;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: #ff8b9a;
+    }
+
+    .cmd-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid rgba(255, 22, 53, 0.16);
+      background: rgba(255, 22, 53, 0.03);
+    }
+
+    .chip {
+      background: #140509;
+      color: #ffb3be;
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover, .chip.active {
+      background: var(--crimson);
+      color: #fff;
+      border-color: var(--blood);
+    }
+
+    .console-output {
+      padding: 1.35rem;
+      min-height: 230px;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: #f7e4e8;
+      white-space: pre-wrap;
+    }
+
+    .console-input-row {
+      display: flex;
+      border-top: 1px solid var(--border);
+      background: #0a0305;
+    }
+
+    .console-prefix {
+      padding: 0.9rem 0.4rem 0.9rem 1.2rem;
+      color: var(--blood);
+      font-weight: 800;
+    }
+
+    .console-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      padding: 0.9rem 1rem 0.9rem 0.3rem;
+      outline: none;
+    }
+
+    .console-run {
+      background: var(--crimson);
+      color: #fff;
+      border: none;
+      padding: 0 1.35rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+    }
+
+    .console-run:hover {
+      background: var(--blood);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 2.5rem 6% 3.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    footer span {
+      color: var(--blood);
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-meter" id="scroll-meter"></div>
+  <div class="vignette"></div>
+  <div class="scanlines"></div>
+  <canvas id="blood-canvas"></canvas>
+
+  <nav>
+    <a href="#" class="brand">IPTRACE</a>
+    <ul class="nav-links">
+      <li><a href="#persona">Persona</a></li>
+      <li><a href="#modules">Modules</a></li>
+      <li><a href="#console">Console</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="tag-pill">
+      <span class="pulse-dot"></span>
+      <span>ACTIVE NODE // IPTRACE</span>
+    </div>
+
+    <div class="blood-title-wrap" data-parallax="hero">
+      <h1 class="blood-title" data-text="IPTRACE">IPTRACE</h1>
+    </div>
+
+    <p class="bold-statement" data-parallax="statement">
+      NO MERCY IN THE PACKETS. <span>EVERY TRACE LEAVES A MARK.</span>
+    </p>
+
+    <p class="hero-sub" data-parallax="sub">
+      Personal terminal &amp; dark-aesthetic profile built around <strong>iptrace</strong>—blending crimson motion,
+      scroll-reactive layers, and interactive reconnaissance modules.
+    </p>
+
+    <div class="cta-row">
+      <a href="#console" class="btn btn-primary">Launch Console</a>
+      <button type="button" class="btn btn-ghost" id="blood-surge-btn">Trigger Blood Surge</button>
+    </div>
+  </header>
+
+  <section id="persona">
+    <div class="section-head reveal">
+      <div class="eyebrow">// 01. IDENTITY &amp; VIBE</div>
+      <h2 class="section-title">WHO IS IPTRACE</h2>
+    </div>
+
+    <div class="grid-3">
+      <article class="card reveal" data-tilt="left">
+        <div class="card-num">01</div>
+        <h3>OSINT &amp; Doxx Persona</h3>
+        <p>
+          Styled around relentless digital digging, metadata correlation, and exposing public footprints—presented
+          here with mock targets and interactive lookup simulations.
+        </p>
+      </article>
+
+      <article class="card reveal" data-tilt="up">
+        <div class="card-num">02</div>
+        <h3>Swat &amp; Raid Lore</h3>
+        <p>
+          Channeling high-tension raid and swatting lore into a sharp, aggressive visual identity with heavy dark
+          contrast, strobe accents, and live terminal readouts.
+        </p>
+      </article>
+
+      <article class="card reveal" data-tilt="right">
+        <div class="card-num">03</div>
+        <h3>Scroll-Reactive UI</h3>
+        <p>
+          Every scroll shifts depth layers, scales display typography, and feeds crimson droplets into the background
+          canvas as you move down the page.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section id="modules">
+    <div class="section-head reveal">
+      <div class="eyebrow">// 02. INTERACTIVE LAYERS</div>
+      <h2 class="section-title">SCROLL &amp; MOTION ENGINE</h2>
+    </div>
+
+    <div class="grid-3">
+      <div class="card reveal" data-scroll-shift="18">
+        <div class="card-num">A</div>
+        <h3>Dripping Blood Type</h3>
+        <p>
+          Layered display typography with animated crimson gradients, subtle skew motion, and shadow depth that reacts
+          as you scroll past the hero.
+        </p>
+      </div>
+
+      <div class="card reveal" data-scroll-shift="-18">
+        <div class="card-num">B</div>
+        <h3>Particle &amp; Droplet Canvas</h3>
+        <p>
+          Real-time HTML5 canvas spawning falling crimson particles and cursor-reactive trails. Click <em>Trigger
+          Blood Surge</em> or move your mouse to stir it up.
+        </p>
+      </div>
+
+      <div class="card reveal" data-scroll-shift="14">
+        <div class="card-num">C</div>
+        <h3>Live Command Shell</h3>
+        <p>
+          Test preset commands or type your own in the interactive console below to inspect simulated recon logs,
+          persona stats, and aesthetic presets.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="console">
+    <div class="section-head reveal">
+      <div class="eyebrow">// 03. INTERACTIVE TERMINAL</div>
+      <h2 class="section-title">IPTRACE SHELL</h2>
+    </div>
+
+    <div class="console-box reveal">
+      <div class="console-bar">
+        <span>root@iptrace:~#</span>
+        <span id="status-readout">STREAM: ARMED</span>
+      </div>
+
+      <div class="cmd-chips">
+        <button type="button" class="chip active" data-cmd="whoami">whoami</button>
+        <button type="button" class="chip" data-cmd="trace --sim">trace --sim</button>
+        <button type="button" class="chip" data-cmd="swat-lore">swat-lore</button>
+        <button type="button" class="chip" data-cmd="surge">surge</button>
+        <button type="button" class="chip" data-cmd="clear">clear</button>
+      </div>
+
+      <div class="console-output" id="console-output">[IPTRACE SHELL READY] Select a command chip above or type a command below and press Enter.
+Try: whoami, trace --sim, swat-lore, surge, or help.</div>
+
+      <form class="console-input-row" id="console-form">
+        <span class="console-prefix">&gt;</span>
+        <input
+          type="text"
+          class="console-input"
+          id="console-input"
+          placeholder="Type command (e.g. trace --sim, whoami, help)..."
+          autocomplete="off"
+        />
+        <button type="submit" class="console-run">Run</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    BUILT FOR <span>IPTRACE</span> // SIMULATED DEMO INTERFACE — NO REAL TARGET DATA
+  </footer>
+
+  <script>
+    // 1. Scroll progress + scroll-driven element movement
+    const scrollMeter = document.getElementById('scroll-meter');
+    const heroWrap = document.querySelector('[data-parallax="hero"]');
+    const statementEl = document.querySelector('[data-parallax="statement"]');
+    const subEl = document.querySelector('[data-parallax="sub"]');
+    const shiftCards = document.querySelectorAll('[data-scroll-shift]');
+
+    let surgeBoost = 0;
+
+    function updateScrollEffects() {
+      const scrollTop = window.scrollY || window.pageYOffset;
+      const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, scrollTop / docHeight));
+      const heroProgress = Math.min(1, Math.max(0, scrollTop / Math.max(1, window.innerHeight)));
+
+      scrollMeter.style.width = `${(progress * 100).toFixed(2)}%`;
+      document.documentElement.style.setProperty('--scroll', heroProgress.toFixed(4));
+
+      if (heroWrap) {
+        heroWrap.style.transform = `translate3d(0, ${-heroProgress * 70}px, 0) scale(${1 - heroProgress * 0.08})`;
+      }
+      if (statementEl) {
+        statementEl.style.transform = `translate3d(${heroProgress * 45}px, ${-heroProgress * 32}px, 0)`;
+      }
+      if (subEl) {
+        subEl.style.transform = `translate3d(${-heroProgress * 35}px, ${-heroProgress * 18}px, 0)`;
+      }
+
+      shiftCards.forEach((card) => {
+        const amt = Number(card.getAttribute('data-scroll-shift')) || 0;
+        const rect = card.getBoundingClientRect();
+        const centerFactor = (rect.top + rect.height * 0.5 - window.innerHeight * 0.5) / window.innerHeight;
+        card.style.transform = `translate3d(0, ${(-centerFactor * amt).toFixed(1)}px, 0)`;
+      });
+
+      surgeBoost = Math.min(28, surgeBoost + 0.35);
+    }
+
+    window.addEventListener('scroll', updateScrollEffects, { passive: true });
+    updateScrollEffects();
+
+    // 2. IntersectionObserver reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    reveals.forEach((el) => observer.observe(el));
+
+    // 3. Blood / crimson particle & drip canvas
+    const canvas = document.getElementById('blood-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const drops = [];
+    const MAX_DROPS = 95;
+
+    function createDrop(x = Math.random() * width, y = Math.random() * -height, speedBoost = 0) {
+      const isHeavy = Math.random() > 0.72;
+      return {
+        x,
+        y,
+        r: isHeavy ? Math.random() * 3.4 + 2 : Math.random() * 2 + 1,
+        vy: (isHeavy ? Math.random() * 2.8 + 1.8 : Math.random() * 1.6 + 0.8) + speedBoost,
+        vx: (Math.random() - 0.5) * 0.6,
+        alpha: Math.random() * 0.65 + 0.25,
+        tail: isHeavy ? Math.random() * 16 + 8 : Math.random() * 7 + 3
+      };
+    }
+
+    for (let i = 0; i < MAX_DROPS; i++) {
+      drops.push(createDrop(Math.random() * width, Math.random() * height));
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      for (let i = 0; i < 2; i++) {
+        if (drops.length < MAX_DROPS + 45) {
+          drops.push(createDrop(e.clientX + (Math.random() - 0.5) * 18, e.clientY, 1.2));
+        }
+      }
+    }, { passive: true });
+
+    function triggerSurge() {
+      surgeBoost = 16;
+      for (let i = 0; i < 35; i++) {
+        drops.push(createDrop(Math.random() * width, -10 - Math.random() * 120, Math.random() * 4 + 2));
+      }
+    }
+
+    document.getElementById('blood-surge-btn').addEventListener('click', triggerSurge);
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i];
+        d.y += d.vy + surgeBoost * 0.06;
+        d.x += d.vx;
+
+        const grad = ctx.createLinearGradient(d.x, d.y - d.tail, d.x, d.y + d.r);
+        grad.addColorStop(0, 'rgba(140, 0, 20, 0)');
+        grad.addColorStop(0.6, `rgba(195, 0, 32, ${d.alpha * 0.7})`);
+        grad.addColorStop(1, `rgba(255, 22, 53, ${d.alpha})`);
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = d.r;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y - d.tail);
+        ctx.lineTo(d.x, d.y);
+        ctx.stroke();
+
+        ctx.fillStyle = `rgba(255, 24, 56, ${d.alpha})`;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (d.y - d.tail > height + 20) {
+          if (drops.length > MAX_DROPS) {
+            drops.splice(i, 1);
+          } else {
+            drops[i] = createDrop(Math.random() * width, -15, 0);
+          }
+        }
+      }
+
+      surgeBoost = Math.max(0, surgeBoost * 0.94);
+      requestAnimationFrame(animateCanvas);
+    }
+    animateCanvas();
+
+    // 4. Interactive Console
+    const outputEl = document.getElementById('console-output');
+    const formEl = document.getElementById('console-form');
+    const inputEl = document.getElementById('console-input');
+    const statusReadout = document.getElementById('status-readout');
+    const chips = document.querySelectorAll('.chip');
+
+    const RESPONSES = {
+      whoami: [
+        'ALIAS      : iptrace',
+        'ARCHETYPE  : Doxxer / Swatter Persona (Simulated Showcase)',
+        'PALETTE    : Crimson Blood (#FF1635) x Void Black (#050203)',
+        'STATUS     : Online // Watching scroll & pointer vectors'
+      ].join('\n'),
+      'trace --sim': [
+        '[SIMULATED RECON TRACE — FICTIONAL DATA]',
+        'TARGET_ID  : ghost-node-09 (sanitized)',
+        'ASN_MOCK   : AS64512 // LOOPBACK-VOID',
+        'LATENCY    : 14ms  |  PACKET_TRAIL: REDACTED_DEMO',
+        'NOTE       : Placeholder telemetry only. No real PII or live targets.'
+      ].join('\n'),
+      'swat-lore': [
+        '[RAID / SWAT LORE LOG]',
+        'BREACH_TONE: Heavy sirens, dark rooms, cold steel, zero hesitation.',
+        'RULE_SET   : Keep real-world emergency lines & private data strictly fictional.'
+      ].join('\n'),
+      surge: () => {
+        triggerSurge();
+        return '[BLOOD SURGE] Crimson droplet velocity spiked across the viewport.';
+      },
+      help: [
+        'Available commands:',
+        '  whoami      -> Persona summary for iptrace',
+        '  trace --sim -> Run a fictional/sanitized trace output',
+        '  swat-lore   -> Display dark raid/swat aesthetic notes',
+        '  surge       -> Boost falling blood particles on screen',
+        '  clear       -> Clear console output'
+      ].join('\n')
+    };
+
+    function runCommand(raw) {
+      const cmd = raw.trim().toLowerCase();
+      if (!cmd) return;
+
+      statusReadout.textContent = `LAST CMD: ${cmd.toUpperCase()}`;
+
+      if (cmd === 'clear') {
+        outputEl.textContent = '[CLEARED] Type a command or click a chip above.';
+        return;
+      }
+
+      const handler = RESPONSES[cmd];
+      const resultText = typeof handler === 'function'
+        ? handler()
+        : handler || `Unknown command "${raw}". Type "help" for available commands.`;
+
+      outputEl.textContent = `> ${raw}\n${resultText}`;
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        chips.forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        runCommand(chip.getAttribute('data-cmd'));
+      });
+    });
+
+    formEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = inputEl.value;
+      inputEl.value = '';
+      runCommand(val);
+    });
+  </script>
+</body>
+</html>
