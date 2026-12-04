@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IPTRACE // VOID TELEMETRY</title>
+  <title>IPTRACE // ARCHIVE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik+Wet+Paint&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
@@ -11,13 +11,26 @@
     :root {
       --bg: #050203;
       --bg-elev: #0d0507;
-      --crimson: #b8001c;
-      --blood: #ff1635;
-      --blood-dark: #450009;
-      --text: #f5ecee;
-      --muted: #9b8288;
-      --border: rgba(255, 22, 53, 0.24);
-      --glow: 0 0 28px rgba(255, 22, 53, 0.45);
+      --crimson: #a80018;
+      --blood: #e6122e;
+      --blood-soft: #ff5c72;
+      --text: #f2e8ea;
+      --muted: #8f777c;
+      --border: rgba(230, 18, 46, 0.25);
+      --glow: 0 0 24px rgba(230, 18, 46, 0.36);
+      --scroll: 0;
+    }
+
+    body[data-theme="crimson"] {
+      --crimson: #8f0014;
+      --blood: #c90e26;
+      --blood-soft: #f0485e;
+    }
+
+    body[data-theme="void"] {
+      --crimson: #61000e;
+      --blood: #9e0a1e;
+      --blood-soft: #d6384d;
     }
 
     * {
@@ -36,15 +49,14 @@
 
     body {
       background:
-        radial-gradient(circle at 50% 0%, rgba(184, 0, 28, 0.22), transparent 55%),
-        radial-gradient(circle at 15% 45%, rgba(120, 0, 18, 0.14), transparent 45%),
+        radial-gradient(circle at 50% 0%, rgba(168, 0, 24, 0.18), transparent 55%),
+        radial-gradient(circle at 15% 45%, rgba(100, 0, 14, 0.12), transparent 45%),
         var(--bg);
       min-height: 100vh;
       position: relative;
       overflow-x: hidden;
     }
 
-    /* Subtle scanlines + vignette */
     .scanlines {
       position: fixed;
       inset: 0;
@@ -52,12 +64,12 @@
       z-index: 4;
       background: repeating-linear-gradient(
         to bottom,
-        rgba(255, 255, 255, 0.02) 0px,
-        rgba(255, 255, 255, 0.02) 1px,
+        rgba(255, 255, 255, 0.015) 0px,
+        rgba(255, 255, 255, 0.015) 1px,
         transparent 1px,
         transparent 4px
       );
-      opacity: 0.35;
+      opacity: 0.28;
     }
 
     .vignette {
@@ -65,7 +77,7 @@
       inset: 0;
       pointer-events: none;
       z-index: 3;
-      box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.95);
+      box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.96);
     }
 
     #blood-canvas {
@@ -77,19 +89,17 @@
       z-index: 2;
     }
 
-    /* Top scroll progress bar */
     .scroll-meter {
       position: fixed;
       top: 0;
       left: 0;
       height: 3px;
       width: 0%;
-      background: linear-gradient(90deg, #58000c, var(--blood), #ff6b7d);
+      background: linear-gradient(90deg, #4d000a, var(--blood), var(--blood-soft));
       box-shadow: var(--glow);
       z-index: 50;
     }
 
-    /* Navigation */
     nav {
       position: sticky;
       top: 0;
@@ -99,7 +109,7 @@
       align-items: center;
       padding: 1rem 6%;
       backdrop-filter: blur(12px);
-      background: rgba(5, 2, 3, 0.72);
+      background: rgba(5, 2, 3, 0.82);
       border-bottom: 1px solid var(--border);
     }
 
@@ -107,16 +117,16 @@
       font-family: 'Rubik Wet Paint', cursive;
       font-size: 1.45rem;
       color: var(--blood);
-      text-shadow: 0 0 18px rgba(255, 22, 53, 0.6);
+      text-shadow: 0 0 16px rgba(230, 18, 46, 0.5);
       letter-spacing: 2px;
       text-decoration: none;
     }
 
     .nav-links {
       display: flex;
-      gap: 1.5rem;
+      gap: 1.4rem;
       list-style: none;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.14em;
     }
@@ -124,76 +134,71 @@
     .nav-links a {
       color: var(--muted);
       text-decoration: none;
-      transition: color 0.2s ease, text-shadow 0.2s ease;
+      transition: color 0.2s ease;
     }
 
     .nav-links a:hover {
       color: var(--blood);
-      text-shadow: 0 0 12px rgba(255, 22, 53, 0.65);
     }
 
-    /* Hero */
     .hero {
       position: relative;
       z-index: 10;
-      min-height: 92vh;
+      min-height: 88vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 5rem 6% 4rem;
+      padding: 4.5rem 6% 3.5rem;
     }
 
     .tag-pill {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.4rem 0.9rem;
+      padding: 0.38rem 0.85rem;
       border: 1px solid var(--border);
       border-radius: 999px;
-      background: rgba(184, 0, 28, 0.12);
-      color: #ff7a8b;
-      font-size: 0.75rem;
+      background: rgba(168, 0, 24, 0.12);
+      color: #e37483;
+      font-size: 0.72rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       margin-bottom: 1.5rem;
-      transform: translateY(calc(var(--scroll, 0) * -28px));
+      transform: translateY(calc(var(--scroll) * -28px));
     }
 
     .pulse-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--blood);
-      box-shadow: 0 0 12px var(--blood);
-      animation: pulse 1.5s infinite;
+      box-shadow: 0 0 10px var(--blood);
+      animation: pulse 1.8s infinite;
     }
 
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.45); opacity: 0.55; }
+      50% { transform: scale(1.35); opacity: 0.5; }
     }
 
     .blood-title-wrap {
       position: relative;
-      transform:
-        translate3d(0, calc(var(--scroll, 0) * -65px), 0)
-        scale(calc(1 - var(--scroll, 0) * 0.08));
       transform-origin: center;
     }
 
     .blood-title {
       font-family: 'Rubik Wet Paint', cursive;
-      font-size: clamp(3.8rem, 13vw, 10.5rem);
+      font-size: clamp(3.8rem, 13vw, 10rem);
       line-height: 0.95;
       letter-spacing: 0.04em;
       color: transparent;
-      background: linear-gradient(180deg, #ff4d64 0%, #c9001e 45%, #5c000c 100%);
+      background: linear-gradient(180deg, #ff4d64 0%, var(--blood) 48%, #4d0009 100%);
       -webkit-background-clip: text;
       background-clip: text;
-      filter: drop-shadow(0 10px 26px rgba(184, 0, 28, 0.55));
-      animation: dripFloat 3.6s ease-in-out infinite;
+      filter: drop-shadow(0 10px 24px rgba(168, 0, 24, 0.5));
+      animation: dripFloat 3.8s ease-in-out infinite;
       user-select: none;
     }
 
@@ -203,19 +208,17 @@
       inset: 0;
       z-index: -1;
       color: var(--blood);
-      opacity: 0.25;
-      transform: translate(4px, 6px);
+      opacity: 0.22;
+      transform: translate(3px, 5px);
       filter: blur(2px);
     }
 
     @keyframes dripFloat {
       0%, 100% {
         transform: translateY(0px) skewX(0deg);
-        filter: drop-shadow(0 10px 24px rgba(255, 22, 53, 0.45));
       }
       50% {
-        transform: translateY(6px) skewX(-1.2deg);
-        filter: drop-shadow(0 16px 34px rgba(255, 22, 53, 0.72));
+        transform: translateY(5px) skewX(-1deg);
       }
     }
 
@@ -223,32 +226,29 @@
       margin-top: 1.5rem;
       font-family: 'Syne', sans-serif;
       font-weight: 800;
-      font-size: clamp(1.2rem, 3.2vw, 2.5rem);
+      font-size: clamp(1.15rem, 3vw, 2.35rem);
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text);
       max-width: 900px;
-      transform: translate3d(calc(var(--scroll, 0) * 40px), calc(var(--scroll, 0) * -30px), 0);
     }
 
     .bold-statement span {
       color: var(--blood);
-      text-decoration: underline;
-      text-decoration-color: rgba(255, 22, 53, 0.55);
-      text-underline-offset: 6px;
+      border-bottom: 2px solid rgba(230, 18, 46, 0.55);
+      padding-bottom: 2px;
     }
 
     .hero-sub {
-      margin-top: 1.2rem;
+      margin-top: 1.15rem;
       max-width: 640px;
       color: var(--muted);
       line-height: 1.7;
-      font-size: 0.95rem;
-      transform: translate3d(calc(var(--scroll, 0) * -35px), calc(var(--scroll, 0) * -15px), 0);
+      font-size: 0.92rem;
     }
 
     .cta-row {
-      margin-top: 2.2rem;
+      margin-top: 2.1rem;
       display: flex;
       flex-wrap: wrap;
       gap: 1rem;
@@ -261,8 +261,8 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.12em;
-      font-size: 0.85rem;
-      padding: 0.95rem 1.7rem;
+      font-size: 0.82rem;
+      padding: 0.9rem 1.65rem;
       border-radius: 4px;
       cursor: pointer;
       text-decoration: none;
@@ -270,72 +270,71 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--blood), #7c0012);
+      background: linear-gradient(135deg, var(--blood), #6e0010);
       color: #fff;
-      border: 1px solid rgba(255, 110, 130, 0.45);
+      border: 1px solid rgba(255, 92, 114, 0.45);
       box-shadow: var(--glow);
     }
 
     .btn-primary:hover {
-      transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 0 36px rgba(255, 22, 53, 0.75);
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px rgba(230, 18, 46, 0.65);
     }
 
     .btn-ghost {
-      background: rgba(13, 5, 7, 0.8);
+      background: rgba(13, 5, 7, 0.85);
       color: var(--text);
       border: 1px solid var(--border);
     }
 
     .btn-ghost:hover {
       border-color: var(--blood);
-      color: #ff8c9b;
+      color: var(--blood-soft);
       transform: translateY(-2px);
     }
 
-    /* Sections & Scroll-driven motion */
     section {
       position: relative;
       z-index: 10;
-      padding: 5.5rem 6%;
+      padding: 4.75rem 6%;
       max-width: 1240px;
       margin: 0 auto;
     }
 
     .section-head {
-      margin-bottom: 2.5rem;
+      margin-bottom: 2.25rem;
     }
 
     .eyebrow {
       color: var(--blood);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       letter-spacing: 0.22em;
       text-transform: uppercase;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.45rem;
     }
 
     .section-title {
       font-family: 'Syne', sans-serif;
       font-weight: 800;
-      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-size: clamp(1.9rem, 4.8vw, 3.2rem);
       text-transform: uppercase;
-      line-height: 1.02;
+      line-height: 1.04;
     }
 
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 1.4rem;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 1.35rem;
     }
 
     .card {
-      background: linear-gradient(180deg, rgba(22, 5, 9, 0.9), rgba(8, 3, 5, 0.95));
+      background: linear-gradient(180deg, rgba(22, 5, 9, 0.92), rgba(8, 3, 5, 0.96));
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 1.6rem;
+      padding: 1.55rem;
       position: relative;
       overflow: hidden;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
       will-change: transform;
     }
 
@@ -345,76 +344,213 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 3px;
+      height: 2px;
       background: linear-gradient(90deg, transparent, var(--blood), transparent);
-      opacity: 0.75;
+      opacity: 0.8;
     }
 
     .card:hover {
-      border-color: rgba(255, 22, 53, 0.7);
-      box-shadow: 0 12px 35px rgba(140, 0, 20, 0.28);
+      border-color: rgba(230, 18, 46, 0.65);
+      box-shadow: 0 12px 32px rgba(130, 0, 18, 0.25);
     }
 
     .card-num {
       font-family: 'Syne', sans-serif;
       font-weight: 800;
-      font-size: 2.2rem;
-      color: rgba(255, 22, 53, 0.28);
-      margin-bottom: 0.5rem;
+      font-size: 2rem;
+      color: rgba(230, 18, 46, 0.32);
+      margin-bottom: 0.45rem;
     }
 
     .card h3 {
       font-family: 'Syne', sans-serif;
       font-weight: 800;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       text-transform: uppercase;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.65rem;
       color: var(--text);
     }
 
     .card p {
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       line-height: 1.65;
+    }
+
+    /* Discord Profile Card */
+    .dc-card {
+      background: linear-gradient(160deg, rgba(24, 5, 9, 0.94), rgba(7, 2, 4, 0.97));
+      border: 1px solid rgba(230, 18, 46, 0.32);
+      border-radius: 10px;
+      padding: 1.75rem;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.8), var(--glow);
+    }
+
+    .dc-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      padding-bottom: 1.35rem;
+      border-bottom: 1px solid rgba(230, 18, 46, 0.2);
+    }
+
+    .dc-identity {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+    }
+
+    .dc-avatar-wrap {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      flex-shrink: 0;
+    }
+
+    .dc-avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--blood);
+      background: #140407;
+    }
+
+    .dc-status-dot {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 3px solid #090305;
+      background: #6e6a6c;
+    }
+
+    .dc-status-dot.online { background: #23a55a; }
+    .dc-status-dot.idle { background: #f0b232; }
+    .dc-status-dot.dnd { background: #f23f43; }
+    .dc-status-dot.offline { background: #6e6a6c; }
+
+    .dc-display {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.45rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .dc-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .dc-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .dc-sync-pill {
+      font-size: 0.75rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 4px;
+      border: 1px solid rgba(230, 18, 46, 0.28);
+      background: rgba(230, 18, 46, 0.08);
+      color: #f2a3ae;
+    }
+
+    .dc-refresh-btn {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 0.55rem 1rem;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 92, 114, 0.45);
+      background: var(--crimson);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .dc-refresh-btn:hover {
+      background: var(--blood);
+    }
+
+    .dc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1.35rem;
+    }
+
+    .dc-box {
+      background: rgba(8, 2, 4, 0.85);
+      border: 1px solid rgba(230, 18, 46, 0.18);
+      border-radius: 6px;
+      padding: 1rem;
+    }
+
+    .dc-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--blood);
+      margin-bottom: 0.4rem;
+    }
+
+    .dc-val {
+      font-size: 0.86rem;
+      color: var(--text);
+      word-break: break-word;
+      line-height: 1.5;
     }
 
     /* Interactive Console */
     .console-box {
       background: #070204;
-      border: 1px solid rgba(255, 22, 53, 0.4);
+      border: 1px solid rgba(230, 18, 46, 0.38);
       border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), var(--glow);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.88), var(--glow);
     }
 
     .console-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
       padding: 0.85rem 1.2rem;
       background: #120408;
       border-bottom: 1px solid var(--border);
-      font-size: 0.8rem;
-      color: #ff8b9a;
+      font-size: 0.78rem;
+      color: #e8929e;
     }
 
     .cmd-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem;
-      padding: 1rem 1.2rem;
-      border-bottom: 1px solid rgba(255, 22, 53, 0.16);
-      background: rgba(255, 22, 53, 0.03);
+      gap: 0.55rem;
+      padding: 0.95rem 1.2rem;
+      border-bottom: 1px solid rgba(230, 18, 46, 0.16);
+      background: rgba(230, 18, 46, 0.03);
     }
 
     .chip {
       background: #140509;
-      color: #ffb3be;
+      color: #f5bcc4;
       border: 1px solid var(--border);
-      padding: 0.45rem 0.85rem;
+      padding: 0.42rem 0.8rem;
       border-radius: 4px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -426,11 +562,13 @@
     }
 
     .console-output {
-      padding: 1.35rem;
-      min-height: 230px;
-      font-size: 0.88rem;
-      line-height: 1.7;
-      color: #f7e4e8;
+      padding: 1.3rem;
+      min-height: 240px;
+      max-height: 380px;
+      overflow-y: auto;
+      font-size: 0.86rem;
+      line-height: 1.68;
+      color: #f2e8ea;
       white-space: pre-wrap;
     }
 
@@ -452,7 +590,7 @@
       border: none;
       color: #fff;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       padding: 0.9rem 1rem 0.9rem 0.3rem;
       outline: none;
     }
@@ -473,11 +611,10 @@
       background: var(--blood);
     }
 
-    /* Scroll reveal */
     .reveal {
       opacity: 0;
-      transform: translateY(36px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
+      transform: translateY(32px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
     }
 
     .reveal.visible {
@@ -489,10 +626,10 @@
       position: relative;
       z-index: 10;
       text-align: center;
-      padding: 2.5rem 6% 3.5rem;
+      padding: 2.4rem 6% 3.2rem;
       border-top: 1px solid var(--border);
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     footer span {
@@ -506,7 +643,7 @@
     }
   </style>
 </head>
-<body>
+<body data-theme="blood">
   <div class="scroll-meter" id="scroll-meter"></div>
   <div class="vignette"></div>
   <div class="scanlines"></div>
@@ -515,16 +652,17 @@
   <nav>
     <a href="#" class="brand">IPTRACE</a>
     <ul class="nav-links">
-      <li><a href="#persona">Persona</a></li>
-      <li><a href="#modules">Modules</a></li>
-      <li><a href="#console">Console</a></li>
+      <li><a href="#persona">Record</a></li>
+      <li><a href="#modules">Motion</a></li>
+      <li><a href="#discord-profile">Discord</a></li>
+      <li><a href="#console">Shell</a></li>
     </ul>
   </nav>
 
   <header class="hero" id="top">
     <div class="tag-pill">
       <span class="pulse-dot"></span>
-      <span>ACTIVE NODE // IPTRACE</span>
+      <span>NODE // IPTRACE</span>
     </div>
 
     <div class="blood-title-wrap" data-parallax="hero">
@@ -532,51 +670,51 @@
     </div>
 
     <p class="bold-statement" data-parallax="statement">
-      NO MERCY IN THE PACKETS. <span>EVERY TRACE LEAVES A MARK.</span>
+      TRACE THE SIGNAL. <span>HOLD THE LINE.</span>
     </p>
 
     <p class="hero-sub" data-parallax="sub">
-      Personal terminal &amp; dark-aesthetic profile built around <strong>iptrace</strong>—blending crimson motion,
-      scroll-reactive layers, and interactive reconnaissance modules.
+      Personal dark-aesthetic page for <strong>iptrace</strong> featuring crimson particle motion,
+      scroll-reactive depth layers, live Discord presence sync, and a working command shell.
     </p>
 
     <div class="cta-row">
-      <a href="#console" class="btn btn-primary">Launch Console</a>
-      <button type="button" class="btn btn-ghost" id="blood-surge-btn">Trigger Blood Surge</button>
+      <a href="#console" class="btn btn-primary">Open Shell</a>
+      <button type="button" class="btn btn-ghost" id="blood-surge-btn">Blood Surge</button>
     </div>
   </header>
 
   <section id="persona">
     <div class="section-head reveal">
-      <div class="eyebrow">// 01. IDENTITY &amp; VIBE</div>
-      <h2 class="section-title">WHO IS IPTRACE</h2>
+      <div class="eyebrow">// 01. OVERVIEW</div>
+      <h2 class="section-title">IPTRACE ARCHIVE</h2>
     </div>
 
     <div class="grid-3">
       <article class="card reveal" data-tilt="left">
         <div class="card-num">01</div>
-        <h3>OSINT &amp; Doxx Persona</h3>
+        <h3>Handle &amp; Presence</h3>
         <p>
-          Styled around relentless digital digging, metadata correlation, and exposing public footprints—presented
-          here with mock targets and interactive lookup simulations.
+          Centered around the <strong>iptrace</strong> handle with a stark red-and-black palette, animated display
+          type, and live presence telemetry linked to Discord ID <code>1470051951994605744</code>.
         </p>
       </article>
 
       <article class="card reveal" data-tilt="up">
         <div class="card-num">02</div>
-        <h3>Swat &amp; Raid Lore</h3>
+        <h3>Direct Shell</h3>
         <p>
-          Channeling high-tension raid and swatting lore into a sharp, aggressive visual identity with heavy dark
-          contrast, strobe accents, and live terminal readouts.
+          An interactive command prompt that actually changes page state—switching themes, scrolling sections,
+          triggering particle surges, and inspecting live telemetry.
         </p>
       </article>
 
       <article class="card reveal" data-tilt="right">
         <div class="card-num">03</div>
-        <h3>Scroll-Reactive UI</h3>
+        <h3>Self-Check Lookup</h3>
         <p>
-          Every scroll shifts depth layers, scales display typography, and feeds crimson droplets into the background
-          canvas as you move down the page.
+          Includes a satirical <code>iplogger</code> command in the shell that checks only the current visitor's
+          own public IP address as a joke—zero third-party logging or private data collection.
         </p>
       </article>
     </div>
@@ -584,62 +722,110 @@
 
   <section id="modules">
     <div class="section-head reveal">
-      <div class="eyebrow">// 02. INTERACTIVE LAYERS</div>
-      <h2 class="section-title">SCROLL &amp; MOTION ENGINE</h2>
+      <div class="eyebrow">// 02. KINETIC LAYOUT</div>
+      <h2 class="section-title">SCROLL &amp; PARTICLE FIELD</h2>
     </div>
 
     <div class="grid-3">
-      <div class="card reveal" data-scroll-shift="18">
+      <div class="card reveal" data-scroll-shift="16">
         <div class="card-num">A</div>
-        <h3>Dripping Blood Type</h3>
+        <h3>Scroll Offset</h3>
         <p>
-          Layered display typography with animated crimson gradients, subtle skew motion, and shadow depth that reacts
-          as you scroll past the hero.
+          Scrolling moves hero layers, updates the top progress bar, and shifts panels vertically based on their
+          position in the viewport.
         </p>
       </div>
 
-      <div class="card reveal" data-scroll-shift="-18">
+      <div class="card reveal" data-scroll-shift="-16">
         <div class="card-num">B</div>
-        <h3>Particle &amp; Droplet Canvas</h3>
+        <h3>Crimson Droplets</h3>
         <p>
-          Real-time HTML5 canvas spawning falling crimson particles and cursor-reactive trails. Click <em>Trigger
-          Blood Surge</em> or move your mouse to stir it up.
+          Canvas droplets fall continuously and react to pointer movement, scrolling, or the <code>surge</code>
+          command.
         </p>
       </div>
 
-      <div class="card reveal" data-scroll-shift="14">
+      <div class="card reveal" data-scroll-shift="12">
         <div class="card-num">C</div>
-        <h3>Live Command Shell</h3>
+        <h3>Theme States</h3>
         <p>
-          Test preset commands or type your own in the interactive console below to inspect simulated recon logs,
-          persona stats, and aesthetic presets.
+          Switch between <code>blood</code>, <code>crimson</code>, and <code>void</code> directly from the shell using
+          <code>theme &lt;name&gt;</code>.
         </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="discord-profile">
+    <div class="section-head reveal">
+      <div class="eyebrow">// 03. LIVE DISCORD TELEMETRY</div>
+      <h2 class="section-title">DISCORD PROFILE</h2>
+    </div>
+
+    <div class="dc-card reveal">
+      <div class="dc-top">
+        <div class="dc-identity">
+          <div class="dc-avatar-wrap">
+            <img
+              id="dc-avatar"
+              class="dc-avatar"
+              src="https://cdn.discordapp.com/embed/avatars/0.png"
+              alt="Discord Avatar"
+            />
+            <span id="dc-dot" class="dc-status-dot offline" title="Status"></span>
+          </div>
+          <div>
+            <div id="dc-display" class="dc-display">Loading Profile...</div>
+            <div id="dc-sub" class="dc-meta">@unknown · ID: 1470051951994605744</div>
+          </div>
+        </div>
+
+        <div class="dc-controls">
+          <span id="dc-sync" class="dc-sync-pill">Auto-sync: 15s</span>
+          <button type="button" id="dc-refresh-btn" class="dc-refresh-btn">Refresh Now</button>
+        </div>
+      </div>
+
+      <div class="dc-grid">
+        <div class="dc-box">
+          <div class="dc-label">Presence State</div>
+          <div id="dc-state" class="dc-val">Checking...</div>
+        </div>
+        <div class="dc-box">
+          <div class="dc-label">Custom Status</div>
+          <div id="dc-custom" class="dc-val">None</div>
+        </div>
+        <div class="dc-box">
+          <div class="dc-label">Active Activity</div>
+          <div id="dc-activity" class="dc-val">No active activity</div>
+        </div>
       </div>
     </div>
   </section>
 
   <section id="console">
     <div class="section-head reveal">
-      <div class="eyebrow">// 03. INTERACTIVE TERMINAL</div>
+      <div class="eyebrow">// 04. COMMAND EXECUTION</div>
       <h2 class="section-title">IPTRACE SHELL</h2>
     </div>
 
     <div class="console-box reveal">
       <div class="console-bar">
         <span>root@iptrace:~#</span>
-        <span id="status-readout">STREAM: ARMED</span>
+        <span id="status-readout">THEME: BLOOD · READY</span>
       </div>
 
       <div class="cmd-chips">
-        <button type="button" class="chip active" data-cmd="whoami">whoami</button>
-        <button type="button" class="chip" data-cmd="trace --sim">trace --sim</button>
-        <button type="button" class="chip" data-cmd="swat-lore">swat-lore</button>
+        <button type="button" class="chip active" data-cmd="help">help</button>
+        <button type="button" class="chip" data-cmd="whoami">whoami</button>
+        <button type="button" class="chip" data-cmd="discord">discord</button>
+        <button type="button" class="chip" data-cmd="iplogger">iplogger</button>
+        <button type="button" class="chip" data-cmd="theme crimson">theme crimson</button>
         <button type="button" class="chip" data-cmd="surge">surge</button>
         <button type="button" class="chip" data-cmd="clear">clear</button>
       </div>
 
-      <div class="console-output" id="console-output">[IPTRACE SHELL READY] Select a command chip above or type a command below and press Enter.
-Try: whoami, trace --sim, swat-lore, surge, or help.</div>
+      <div class="console-output" id="console-output">[SHELL READY] Enter a command below or select a preset. Type "help" for the full command list.</div>
 
       <form class="console-input-row" id="console-form">
         <span class="console-prefix">&gt;</span>
@@ -647,7 +833,7 @@ Try: whoami, trace --sim, swat-lore, surge, or help.</div>
           type="text"
           class="console-input"
           id="console-input"
-          placeholder="Type command (e.g. trace --sim, whoami, help)..."
+          placeholder="Type command (e.g. help, discord, iplogger, theme void, scroll top)..."
           autocomplete="off"
         />
         <button type="submit" class="console-run">Run</button>
@@ -656,16 +842,19 @@ Try: whoami, trace --sim, swat-lore, surge, or help.</div>
   </section>
 
   <footer>
-    BUILT FOR <span>IPTRACE</span> // SIMULATED DEMO INTERFACE — NO REAL TARGET DATA
+    <span>IPTRACE</span> // CLIENT-SIDE INTERFACE · PUBLIC SELF-CHECK ONLY
   </footer>
 
   <script>
-    // 1. Scroll progress + scroll-driven element movement
-    const scrollMeter = document.getElementById('scroll-meter');
+    const DISCORD_USER_ID = "1470051951994605744";
+    const LANYARD_URL = `https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`;
+
+    // 1. Scroll progress & parallax layers
+    const scrollMeter = document.getElementById("scroll-meter");
     const heroWrap = document.querySelector('[data-parallax="hero"]');
     const statementEl = document.querySelector('[data-parallax="statement"]');
     const subEl = document.querySelector('[data-parallax="sub"]');
-    const shiftCards = document.querySelectorAll('[data-scroll-shift]');
+    const shiftCards = document.querySelectorAll("[data-scroll-shift]");
 
     let surgeBoost = 0;
 
@@ -676,69 +865,69 @@ Try: whoami, trace --sim, swat-lore, surge, or help.</div>
       const heroProgress = Math.min(1, Math.max(0, scrollTop / Math.max(1, window.innerHeight)));
 
       scrollMeter.style.width = `${(progress * 100).toFixed(2)}%`;
-      document.documentElement.style.setProperty('--scroll', heroProgress.toFixed(4));
+      document.documentElement.style.setProperty("--scroll", heroProgress.toFixed(4));
 
       if (heroWrap) {
-        heroWrap.style.transform = `translate3d(0, ${-heroProgress * 70}px, 0) scale(${1 - heroProgress * 0.08})`;
+        heroWrap.style.transform = `translate3d(0, ${-heroProgress * 65}px, 0) scale(${(1 - heroProgress * 0.07).toFixed(4)})`;
       }
       if (statementEl) {
-        statementEl.style.transform = `translate3d(${heroProgress * 45}px, ${-heroProgress * 32}px, 0)`;
+        statementEl.style.transform = `translate3d(${(heroProgress * 42).toFixed(1)}px, ${(-heroProgress * 28).toFixed(1)}px, 0)`;
       }
       if (subEl) {
-        subEl.style.transform = `translate3d(${-heroProgress * 35}px, ${-heroProgress * 18}px, 0)`;
+        subEl.style.transform = `translate3d(${(-heroProgress * 32).toFixed(1)}px, ${(-heroProgress * 16).toFixed(1)}px, 0)`;
       }
 
       shiftCards.forEach((card) => {
-        const amt = Number(card.getAttribute('data-scroll-shift')) || 0;
+        const amt = Number(card.getAttribute("data-scroll-shift")) || 0;
         const rect = card.getBoundingClientRect();
         const centerFactor = (rect.top + rect.height * 0.5 - window.innerHeight * 0.5) / window.innerHeight;
         card.style.transform = `translate3d(0, ${(-centerFactor * amt).toFixed(1)}px, 0)`;
       });
 
-      surgeBoost = Math.min(28, surgeBoost + 0.35);
+      surgeBoost = Math.min(24, surgeBoost + 0.3);
     }
 
-    window.addEventListener('scroll', updateScrollEffects, { passive: true });
+    window.addEventListener("scroll", updateScrollEffects, { passive: true });
     updateScrollEffects();
 
-    // 2. IntersectionObserver reveal
-    const reveals = document.querySelectorAll('.reveal');
+    // 2. Reveal on scroll
+    const reveals = document.querySelectorAll(".reveal");
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
+            entry.target.classList.add("visible");
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     );
     reveals.forEach((el) => observer.observe(el));
 
-    // 3. Blood / crimson particle & drip canvas
-    const canvas = document.getElementById('blood-canvas');
-    const ctx = canvas.getContext('2d');
+    // 3. Crimson particle canvas
+    const canvas = document.getElementById("blood-canvas");
+    const ctx = canvas.getContext("2d");
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    window.addEventListener('resize', () => {
+    window.addEventListener("resize", () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
     });
 
     const drops = [];
-    const MAX_DROPS = 95;
+    const MAX_DROPS = 90;
 
     function createDrop(x = Math.random() * width, y = Math.random() * -height, speedBoost = 0) {
-      const isHeavy = Math.random() > 0.72;
+      const isHeavy = Math.random() > 0.74;
       return {
         x,
         y,
-        r: isHeavy ? Math.random() * 3.4 + 2 : Math.random() * 2 + 1,
-        vy: (isHeavy ? Math.random() * 2.8 + 1.8 : Math.random() * 1.6 + 0.8) + speedBoost,
-        vx: (Math.random() - 0.5) * 0.6,
-        alpha: Math.random() * 0.65 + 0.25,
-        tail: isHeavy ? Math.random() * 16 + 8 : Math.random() * 7 + 3
+        r: isHeavy ? Math.random() * 3.2 + 1.8 : Math.random() * 1.9 + 1,
+        vy: (isHeavy ? Math.random() * 2.5 + 1.6 : Math.random() * 1.5 + 0.75) + speedBoost,
+        vx: (Math.random() - 0.5) * 0.55,
+        alpha: Math.random() * 0.6 + 0.25,
+        tail: isHeavy ? Math.random() * 15 + 7 : Math.random() * 6 + 3
       };
     }
 
@@ -746,22 +935,22 @@ Try: whoami, trace --sim, swat-lore, surge, or help.</div>
       drops.push(createDrop(Math.random() * width, Math.random() * height));
     }
 
-    window.addEventListener('mousemove', (e) => {
+    window.addEventListener("mousemove", (e) => {
       for (let i = 0; i < 2; i++) {
-        if (drops.length < MAX_DROPS + 45) {
-          drops.push(createDrop(e.clientX + (Math.random() - 0.5) * 18, e.clientY, 1.2));
+        if (drops.length < MAX_DROPS + 40) {
+          drops.push(createDrop(e.clientX + (Math.random() - 0.5) * 16, e.clientY, 1.1));
         }
       }
     }, { passive: true });
 
     function triggerSurge() {
-      surgeBoost = 16;
-      for (let i = 0; i < 35; i++) {
-        drops.push(createDrop(Math.random() * width, -10 - Math.random() * 120, Math.random() * 4 + 2));
+      surgeBoost = 15;
+      for (let i = 0; i < 32; i++) {
+        drops.push(createDrop(Math.random() * width, -10 - Math.random() * 110, Math.random() * 3.5 + 1.8));
       }
     }
 
-    document.getElementById('blood-surge-btn').addEventListener('click', triggerSurge);
+    document.getElementById("blood-surge-btn").addEventListener("click", triggerSurge);
 
     function animateCanvas() {
       ctx.clearRect(0, 0, width, height);
@@ -772,19 +961,19 @@ Try: whoami, trace --sim, swat-lore, surge, or help.</div>
         d.x += d.vx;
 
         const grad = ctx.createLinearGradient(d.x, d.y - d.tail, d.x, d.y + d.r);
-        grad.addColorStop(0, 'rgba(140, 0, 20, 0)');
-        grad.addColorStop(0.6, `rgba(195, 0, 32, ${d.alpha * 0.7})`);
-        grad.addColorStop(1, `rgba(255, 22, 53, ${d.alpha})`);
+        grad.addColorStop(0, "rgba(130, 0, 18, 0)");
+        grad.addColorStop(0.65, `rgba(185, 0, 28, ${d.alpha * 0.7})`);
+        grad.addColorStop(1, `rgba(230, 18, 46, ${d.alpha})`);
 
         ctx.strokeStyle = grad;
         ctx.lineWidth = d.r;
-        ctx.lineCap = 'round';
+        ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(d.x, d.y - d.tail);
         ctx.lineTo(d.x, d.y);
         ctx.stroke();
 
-        ctx.fillStyle = `rgba(255, 24, 56, ${d.alpha})`;
+        ctx.fillStyle = `rgba(230, 18, 46, ${d.alpha})`;
         ctx.beginPath();
         ctx.arc(d.x, d.y, d.r * 0.85, 0, Math.PI * 2);
         ctx.fill();
@@ -803,78 +992,257 @@ Try: whoami, trace --sim, swat-lore, surge, or help.</div>
     }
     animateCanvas();
 
-    // 4. Interactive Console
-    const outputEl = document.getElementById('console-output');
-    const formEl = document.getElementById('console-form');
-    const inputEl = document.getElementById('console-input');
-    const statusReadout = document.getElementById('status-readout');
-    const chips = document.querySelectorAll('.chip');
+    // 4. Live Discord Profile Sync
+    const avatarEl = document.getElementById("dc-avatar");
+    const dotEl = document.getElementById("dc-dot");
+    const displayEl = document.getElementById("dc-display");
+    const subEl = document.getElementById("dc-sub");
+    const syncEl = document.getElementById("dc-sync");
+    const stateEl = document.getElementById("dc-state");
+    const customEl = document.getElementById("dc-custom");
+    const activityEl = document.getElementById("dc-activity");
+    const refreshBtn = document.getElementById("dc-refresh-btn");
 
-    const RESPONSES = {
-      whoami: [
-        'ALIAS      : iptrace',
-        'ARCHETYPE  : Doxxer / Swatter Persona (Simulated Showcase)',
-        'PALETTE    : Crimson Blood (#FF1635) x Void Black (#050203)',
-        'STATUS     : Online // Watching scroll & pointer vectors'
-      ].join('\n'),
-      'trace --sim': [
-        '[SIMULATED RECON TRACE — FICTIONAL DATA]',
-        'TARGET_ID  : ghost-node-09 (sanitized)',
-        'ASN_MOCK   : AS64512 // LOOPBACK-VOID',
-        'LATENCY    : 14ms  |  PACKET_TRAIL: REDACTED_DEMO',
-        'NOTE       : Placeholder telemetry only. No real PII or live targets.'
-      ].join('\n'),
-      'swat-lore': [
-        '[RAID / SWAT LORE LOG]',
-        'BREACH_TONE: Heavy sirens, dark rooms, cold steel, zero hesitation.',
-        'RULE_SET   : Keep real-world emergency lines & private data strictly fictional.'
-      ].join('\n'),
-      surge: () => {
-        triggerSurge();
-        return '[BLOOD SURGE] Crimson droplet velocity spiked across the viewport.';
-      },
-      help: [
-        'Available commands:',
-        '  whoami      -> Persona summary for iptrace',
-        '  trace --sim -> Run a fictional/sanitized trace output',
-        '  swat-lore   -> Display dark raid/swat aesthetic notes',
-        '  surge       -> Boost falling blood particles on screen',
-        '  clear       -> Clear console output'
-      ].join('\n')
-    };
+    let latestDiscordSummary = "No Discord snapshot loaded yet.";
 
-    function runCommand(raw) {
-      const cmd = raw.trim().toLowerCase();
-      if (!cmd) return;
+    function getAvatarUrl(user) {
+      if (user && user.avatar) {
+        const ext = user.avatar.startsWith("a_") ? "gif" : "png";
+        return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=256`;
+      }
+      const index = user && user.discriminator && user.discriminator !== "0"
+        ? Number(user.discriminator) % 5
+        : Number((BigInt(DISCORD_USER_ID) >> 22n) % 6n);
+      return `https://cdn.discordapp.com/embed/avatars/${index}.png`;
+    }
 
-      statusReadout.textContent = `LAST CMD: ${cmd.toUpperCase()}`;
+    async function loadDiscordProfile() {
+      syncEl.textContent = "Syncing...";
+      try {
+        const res = await fetch(LANYARD_URL, { cache: "no-store" });
+        const json = await res.json();
 
-      if (cmd === 'clear') {
-        outputEl.textContent = '[CLEARED] Type a command or click a chip above.';
+        if (!json.success || !json.data || !json.data.discord_user) {
+          displayEl.textContent = `USER ${DISCORD_USER_ID}`;
+          subEl.textContent = `Untracked on Lanyard · ID: ${DISCORD_USER_ID}`;
+          stateEl.textContent = "Untracked (Join Lanyard Discord for live presence)";
+          customEl.textContent = "—";
+          activityEl.textContent = "—";
+          dotEl.className = "dc-status-dot offline";
+          avatarEl.src = getAvatarUrl(null);
+          syncEl.textContent = `Checked ${new Date().toLocaleTimeString()}`;
+          latestDiscordSummary = `ID: ${DISCORD_USER_ID} | Status: untracked on Lanyard.`;
+          return;
+        }
+
+        const d = json.data;
+        const u = d.discord_user;
+        const status = d.discord_status || "offline";
+
+        avatarEl.src = getAvatarUrl(u);
+        displayEl.textContent = u.global_name || u.username || "Discord User";
+        subEl.textContent = `@${u.username} · ID: ${u.id}`;
+        dotEl.className = `dc-status-dot ${status}`;
+
+        const platforms = [
+          d.active_on_desktop ? "Desktop" : null,
+          d.active_on_web ? "Web" : null,
+          d.active_on_mobile ? "Mobile" : null
+        ].filter(Boolean);
+
+        const stateText = platforms.length
+          ? `${status.toUpperCase()} (${platforms.join(", ")})`
+          : status.toUpperCase();
+        stateEl.textContent = stateText;
+
+        const customAct = Array.isArray(d.activities) ? d.activities.find((a) => a.type === 4) : null;
+        const customText = customAct
+          ? `${customAct.emoji && customAct.emoji.name ? customAct.emoji.name + " " : ""}${customAct.state || "Custom Status"}`
+          : "No custom status";
+        customEl.textContent = customText;
+
+        const mainAct = Array.isArray(d.activities) ? d.activities.find((a) => a.type !== 4) : null;
+        const activityText = mainAct
+          ? `${mainAct.name}${mainAct.details ? " — " + mainAct.details : ""}${mainAct.state ? " (" + mainAct.state + ")" : ""}`
+          : "No active game or app";
+        activityEl.textContent = activityText;
+
+        syncEl.textContent = `Live · ${new Date().toLocaleTimeString()}`;
+        latestDiscordSummary = [
+          `USER     : ${u.global_name || u.username} (@${u.username})`,
+          `ID       : ${u.id}`,
+          `STATUS   : ${stateText}`,
+          `CUSTOM   : ${customText}`,
+          `ACTIVITY : ${activityText}`
+        ].join("\n");
+      } catch (err) {
+        syncEl.textContent = "Sync error · retrying";
+      }
+    }
+
+    refreshBtn.addEventListener("click", loadDiscordProfile);
+    loadDiscordProfile();
+    setInterval(loadDiscordProfile, 15000);
+
+    // 5. Working Command Shell
+    const outputEl = document.getElementById("console-output");
+    const formEl = document.getElementById("console-form");
+    const inputEl = document.getElementById("console-input");
+    const statusReadout = document.getElementById("status-readout");
+    const chips = document.querySelectorAll(".chip");
+    const commandHistory = [];
+
+    function setTheme(name) {
+      const valid = ["blood", "crimson", "void"];
+      const chosen = valid.includes(name) ? name : null;
+      if (!chosen) {
+        return `Invalid theme "${name}". Valid themes: ${valid.join(", ")}.`;
+      }
+      document.body.setAttribute("data-theme", chosen);
+      statusReadout.textContent = `THEME: ${chosen.toUpperCase()} · ACTIVE`;
+      return `Theme switched to "${chosen}".`;
+    }
+
+    function scrollToSection(target) {
+      const map = {
+        top: "#top",
+        persona: "#persona",
+        record: "#persona",
+        modules: "#modules",
+        motion: "#modules",
+        discord: "#discord-profile",
+        console: "#console",
+        shell: "#console"
+      };
+      const selector = map[target];
+      if (!selector) {
+        return `Unknown target "${target}". Try: top, persona, modules, discord, console.`;
+      }
+      const el = document.querySelector(selector);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+      }
+      return `Scrolled to ${selector}.`;
+    }
+
+    async function runSelfIpJoke() {
+      try {
+        const res = await fetch("https://api.ipify.org?format=json", { cache: "no-store" });
+        const data = await res.json();
+        return [
+          "[JOKE IP-LOGGER — SELF CHECK ONLY]",
+          `YOUR_PUBLIC_IP : ${data.ip || "unavailable"}`,
+          `USER_AGENT     : ${navigator.userAgent}`,
+          `VIEWPORT       : ${window.innerWidth}x${window.innerHeight}`,
+          "NOTE           : Joke command only. Nothing is stored or shared with other visitors."
+        ].join("\n");
+      } catch (e) {
+        return "[JOKE IP-LOGGER] Could not read public IP right now (blocked or offline).";
+      }
+    }
+
+    function appendOutput(text) {
+      if (outputEl.textContent.startsWith("[SHELL READY]")) {
+        outputEl.textContent = "";
+      }
+      outputEl.textContent += (outputEl.textContent ? "\n\n" : "") + text;
+      outputEl.scrollTop = outputEl.scrollHeight;
+    }
+
+    async function executeCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+
+      commandHistory.push(trimmed);
+      const parts = trimmed.toLowerCase().split(/\s+/);
+      const verb = parts[0];
+      const arg = parts[1] || "";
+
+      if (verb === "clear") {
+        outputEl.textContent = "[CLEARED] Type \"help\" for commands.";
+        statusReadout.textContent = `THEME: ${(document.body.getAttribute("data-theme") || "blood").toUpperCase()} · CLEARED`;
         return;
       }
 
-      const handler = RESPONSES[cmd];
-      const resultText = typeof handler === 'function'
-        ? handler()
-        : handler || `Unknown command "${raw}". Type "help" for available commands.`;
+      if (verb === "help") {
+        appendOutput([
+          `> ${trimmed}`,
+          "Commands:",
+          "  help                 Show this command list",
+          "  whoami               Show handle and current session info",
+          "  discord              Print latest synced Discord profile summary",
+          "  iplogger             Joke self-check showing your own public IP",
+          "  theme <name>         Switch palette: blood, crimson, void",
+          "  surge                Boost falling crimson particles",
+          "  scroll <section>     Jump to: top, persona, modules, discord, console",
+          "  history              List commands run in this session",
+          "  clear                Clear terminal output"
+        ].join("\n"));
+        return;
+      }
 
-      outputEl.textContent = `> ${raw}\n${resultText}`;
+      if (verb === "whoami") {
+        appendOutput([
+          `> ${trimmed}`,
+          "HANDLE     : iptrace",
+          `DISCORD_ID : ${DISCORD_USER_ID}`,
+          `THEME      : ${document.body.getAttribute("data-theme") || "blood"}`,
+          `SCROLL_Y   : ${Math.round(window.scrollY)}px`
+        ].join("\n"));
+        return;
+      }
+
+      if (verb === "discord") {
+        await loadDiscordProfile();
+        appendOutput([`> ${trimmed}`, latestDiscordSummary].join("\n"));
+        return;
+      }
+
+      if (verb === "iplogger") {
+        appendOutput(`> ${trimmed}\nChecking public IP...`);
+        const result = await runSelfIpJoke();
+        outputEl.textContent = outputEl.textContent.replace(/Checking public IP\.\.\.$/, result);
+        outputEl.scrollTop = outputEl.scrollHeight;
+        return;
+      }
+
+      if (verb === "theme") {
+        appendOutput(`> ${trimmed}\n${setTheme(arg)}`);
+        return;
+      }
+
+      if (verb === "surge") {
+        triggerSurge();
+        appendOutput(`> ${trimmed}\nParticle velocity boosted.`);
+        return;
+      }
+
+      if (verb === "scroll") {
+        appendOutput(`> ${trimmed}\n${scrollToSection(arg)}`);
+        return;
+      }
+
+      if (verb === "history") {
+        appendOutput(`> ${trimmed}\n${commandHistory.map((c, i) => `${i + 1}. ${c}`).join("\n")}`);
+        return;
+      }
+
+      appendOutput(`> ${trimmed}\nUnknown command "${trimmed}". Type "help" for available commands.`);
     }
 
     chips.forEach((chip) => {
-      chip.addEventListener('click', () => {
-        chips.forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
-        runCommand(chip.getAttribute('data-cmd'));
+      chip.addEventListener("click", () => {
+        chips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        executeCommand(chip.getAttribute("data-cmd"));
       });
     });
 
-    formEl.addEventListener('submit', (e) => {
+    formEl.addEventListener("submit", (e) => {
       e.preventDefault();
       const val = inputEl.value;
-      inputEl.value = '';
-      runCommand(val);
+      inputEl.value = "";
+      executeCommand(val);
     });
   </script>
 </body>
