@@ -15,23 +15,22 @@
       --blood: #e6122e;
       --blood-bright: #ff3b56;
       --text: #f3eaec;
-      --muted: #937b81;
-      --border: rgba(230, 18, 46, 0.25);
-      --border-strong: rgba(230, 18, 46, 0.5);
+      --muted: #9b8389;
+      --border: rgba(230, 18, 46, 0.26);
+      --border-strong: rgba(230, 18, 46, 0.52);
       --glow: 0 0 26px rgba(230, 18, 46, 0.36);
-      --scroll: 0;
     }
 
     body[data-theme="crimson"] {
-      --crimson: #820012;
-      --blood: #c70d24;
+      --crimson: #7d0011;
+      --blood: #c40c23;
       --blood-bright: #f2445b;
     }
 
     body[data-theme="void"] {
-      --crimson: #59000c;
-      --blood: #96091c;
-      --blood-bright: #cf3449;
+      --crimson: #54000b;
+      --blood: #8f081a;
+      --blood-bright: #cc3146;
     }
 
     * {
@@ -57,21 +56,22 @@
       position: relative;
     }
 
+    /* Crimson blood drops layer: sits over base bg, never blocks clicks */
     #blood-canvas {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
       pointer-events: none;
-      z-index: 1;
+      z-index: 25;
     }
 
     .vignette {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 2;
-      box-shadow: inset 0 0 135px rgba(0, 0, 0, 0.92);
+      z-index: 3;
+      box-shadow: inset 0 0 130px rgba(0, 0, 0, 0.92);
     }
 
     .scroll-meter {
@@ -94,7 +94,7 @@
       align-items: center;
       padding: 0.95rem 5%;
       backdrop-filter: blur(12px);
-      background: rgba(5, 2, 3, 0.84);
+      background: rgba(5, 2, 3, 0.86);
       border-bottom: 1px solid var(--border);
     }
 
@@ -129,7 +129,7 @@
     .hero {
       position: relative;
       z-index: 10;
-      min-height: 78vh;
+      min-height: 76vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -224,7 +224,7 @@
       gap: 0.9rem;
       justify-content: center;
       position: relative;
-      z-index: 15;
+      z-index: 30;
     }
 
     .btn {
@@ -252,7 +252,7 @@
     }
 
     .btn-ghost {
-      background: rgba(12, 4, 6, 0.82);
+      background: rgba(12, 4, 6, 0.86);
       color: var(--text);
       border: 1px solid var(--border-strong);
     }
@@ -283,7 +283,6 @@
       border-left: 3px solid var(--blood);
       border-radius: 4px;
       padding: 0.85rem 1rem;
-      backdrop-filter: blur(4px);
     }
 
     .stat-k {
@@ -354,7 +353,6 @@
       border-radius: 6px;
       padding: 1.4rem;
       position: relative;
-      backdrop-filter: blur(4px);
       will-change: transform;
     }
 
@@ -413,7 +411,6 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       overflow-x: auto;
-      backdrop-filter: blur(4px);
     }
 
     table {
@@ -452,12 +449,11 @@
     }
 
     .dc-card {
-      background: linear-gradient(160deg, rgba(22, 5, 9, 0.86), rgba(7, 2, 4, 0.92));
+      background: linear-gradient(160deg, rgba(22, 5, 9, 0.88), rgba(7, 2, 4, 0.93));
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       padding: 1.55rem;
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.82), var(--glow);
-      backdrop-filter: blur(5px);
     }
 
     .dc-top {
@@ -586,12 +582,11 @@
     }
 
     .console-box {
-      background: rgba(7, 2, 4, 0.9);
+      background: rgba(7, 2, 4, 0.92);
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       overflow: hidden;
       box-shadow: 0 20px 55px rgba(0, 0, 0, 0.88), var(--glow);
-      backdrop-filter: blur(5px);
     }
 
     .console-bar {
@@ -691,7 +686,7 @@
       border-top: 1px solid var(--border);
       color: var(--muted);
       font-size: 0.78rem;
-      background: rgba(5, 2, 3, 0.78);
+      background: rgba(5, 2, 3, 0.82);
     }
 
     footer span {
@@ -735,9 +730,9 @@
     </p>
 
     <p class="hero-sub" data-parallax="sub">
-      <strong>iptrace</strong> dossier and dark-telemetry interface—built around sharp crimson contrast,
-      falling blood droplets with sticky rain-like drops, scroll-linked depth layers, live Discord status sync,
-      and a working command shell. All sample record entries below are fictional placeholders.
+      <strong>iptrace</strong> dossier and dark-telemetry interface with falling crimson blood drops,
+      slower rain-like sticky drops, live Discord presence sync, and a working shell.
+      Sample entries below are fictional placeholders.
     </p>
 
     <div class="cta-row">
@@ -1004,7 +999,6 @@
 
         if (scrollMeter) scrollMeter.style.width = `${(progress * 100).toFixed(2)}%`;
         if (hudScroll) hudScroll.textContent = `${pct}%`;
-        document.documentElement.style.setProperty("--scroll", heroProgress.toFixed(4));
 
         if (heroWrap) {
           heroWrap.style.transform = `translate3d(0, ${(-heroProgress * 55).toFixed(1)}px, 0) scale(${(1 - heroProgress * 0.06).toFixed(4)})`;
@@ -1030,7 +1024,7 @@
     window.addEventListener("scroll", updateScrollEffects, { passive: true });
     updateScrollEffects();
 
-    // Background blood droplets, drips & sticky rain drops
+    // Blood droplets: falling streaks + slower rain-like sticky drops
     const canvas = document.getElementById("blood-canvas");
     const ctx = canvas ? canvas.getContext("2d") : null;
     let width = canvas ? (canvas.width = window.innerWidth) : 0;
@@ -1045,32 +1039,32 @@
 
       const drops = [];
       const stickyDrops = [];
-      const MAX_DROPS = 115;
-      const MAX_STICKY = 28;
+      const MAX_DROPS = 120;
+      const MAX_STICKY = 34;
 
       function createDrop(x = Math.random() * width, y = Math.random() * -height, speedBoost = 0) {
-        const isDrip = Math.random() > 0.62;
+        const isDrip = Math.random() > 0.6;
         return {
           x,
           y,
-          r: isDrip ? Math.random() * 3.6 + 2.2 : Math.random() * 2.2 + 1.2,
-          vy: (isDrip ? Math.random() * 2.5 + 1.5 : Math.random() * 1.6 + 0.85) + speedBoost,
+          r: isDrip ? Math.random() * 3.8 + 2.4 : Math.random() * 2.4 + 1.4,
+          vy: (isDrip ? Math.random() * 2.6 + 1.6 : Math.random() * 1.7 + 0.9) + speedBoost,
           vx: (Math.random() - 0.5) * 0.55,
-          alpha: Math.random() * 0.45 + 0.42,
-          tail: isDrip ? Math.random() * 22 + 10 : Math.random() * 9 + 4
+          alpha: Math.random() * 0.35 + 0.55,
+          tail: isDrip ? Math.random() * 24 + 12 : Math.random() * 10 + 5
         };
       }
 
       function createStickyDrop(x = Math.random() * width, y = Math.random() * height) {
-        const radius = Math.random() * 3.4 + 2.2;
+        const radius = Math.random() * 3.8 + 2.5;
         return {
           x,
           y,
           r: radius,
-          vy: 0.08 + Math.random() * 0.14,
+          vy: 0.1 + Math.random() * 0.16,
           vx: (Math.random() - 0.5) * 0.06,
-          alpha: Math.random() * 0.35 + 0.35,
-          stickTimer: 110 + Math.floor(Math.random() * 190),
+          alpha: Math.random() * 0.3 + 0.5,
+          stickTimer: 110 + Math.floor(Math.random() * 200),
           sliding: false,
           trailLen: 0
         };
@@ -1086,22 +1080,22 @@
 
       window.addEventListener("mousemove", (e) => {
         for (let i = 0; i < 2; i++) {
-          if (drops.length < MAX_DROPS + 55) {
-            drops.push(createDrop(e.clientX + (Math.random() - 0.5) * 18, e.clientY, 1.15));
+          if (drops.length < MAX_DROPS + 60) {
+            drops.push(createDrop(e.clientX + (Math.random() - 0.5) * 18, e.clientY, 1.2));
           }
         }
-        if (stickyDrops.length < MAX_STICKY + 12 && Math.random() > 0.65) {
+        if (stickyDrops.length < MAX_STICKY + 14 && Math.random() > 0.6) {
           stickyDrops.push(createStickyDrop(e.clientX + (Math.random() - 0.5) * 24, e.clientY + (Math.random() - 0.5) * 24));
         }
       }, { passive: true });
 
       window.triggerSurge = function triggerSurge() {
-        surgeBoost = 20;
-        for (let i = 0; i < 45; i++) {
+        surgeBoost = 22;
+        for (let i = 0; i < 48; i++) {
           drops.push(createDrop(Math.random() * width, -10 - Math.random() * 120, Math.random() * 4 + 2));
         }
-        for (let i = 0; i < 12; i++) {
-          if (stickyDrops.length < MAX_STICKY + 20) {
+        for (let i = 0; i < 14; i++) {
+          if (stickyDrops.length < MAX_STICKY + 24) {
             stickyDrops.push(createStickyDrop(Math.random() * width, Math.random() * height));
           }
         }
@@ -1115,6 +1109,7 @@
       function animateCanvas() {
         ctx.clearRect(0, 0, width, height);
 
+        // 1. Falling blood streaks & droplets
         for (let i = drops.length - 1; i >= 0; i--) {
           const d = drops[i];
           d.y += d.vy + surgeBoost * 0.07;
@@ -1122,7 +1117,7 @@
 
           const grad = ctx.createLinearGradient(d.x, d.y - d.tail, d.x, d.y + d.r);
           grad.addColorStop(0, "rgba(150, 0, 22, 0)");
-          grad.addColorStop(0.6, `rgba(215, 12, 36, ${d.alpha * 0.82})`);
+          grad.addColorStop(0.6, `rgba(215, 12, 36, ${d.alpha * 0.85})`);
           grad.addColorStop(1, `rgba(255, 42, 72, ${d.alpha})`);
 
           ctx.strokeStyle = grad;
@@ -1147,6 +1142,7 @@
           }
         }
 
+        // 2. Slower, rain-like sticky drops that cling first, then slide
         for (let i = stickyDrops.length - 1; i >= 0; i--) {
           const s = stickyDrops[i];
           if (s.stickTimer > 0) {
@@ -1158,15 +1154,15 @@
             const slideSpeed = s.vy + surgeBoost * 0.025;
             s.y += slideSpeed;
             s.x += s.vx;
-            s.trailLen = Math.min(34, s.trailLen + slideSpeed * 0.9);
+            s.trailLen = Math.min(36, s.trailLen + slideSpeed * 0.95);
           }
 
           if (s.sliding && s.trailLen > 1) {
             const trailGrad = ctx.createLinearGradient(s.x, s.y - s.trailLen, s.x, s.y);
             trailGrad.addColorStop(0, "rgba(150, 0, 22, 0)");
-            trailGrad.addColorStop(1, `rgba(220, 14, 38, ${s.alpha * 0.65})`);
+            trailGrad.addColorStop(1, `rgba(225, 16, 40, ${s.alpha * 0.72})`);
             ctx.strokeStyle = trailGrad;
-            ctx.lineWidth = Math.max(1.2, s.r * 0.65);
+            ctx.lineWidth = Math.max(1.4, s.r * 0.65);
             ctx.lineCap = "round";
             ctx.beginPath();
             ctx.moveTo(s.x, s.y - s.trailLen);
@@ -1174,9 +1170,9 @@
             ctx.stroke();
           }
 
-          ctx.fillStyle = `rgba(235, 20, 46, ${s.alpha})`;
+          ctx.fillStyle = `rgba(238, 22, 48, ${s.alpha})`;
           ctx.beginPath();
-          ctx.ellipse(s.x, s.y, s.r * 0.95, s.sliding ? s.r * 1.18 : s.r, 0, 0, Math.PI * 2);
+          ctx.ellipse(s.x, s.y, s.r * 0.95, s.sliding ? s.r * 1.2 : s.r, 0, 0, Math.PI * 2);
           ctx.fill();
 
           if (s.y - s.trailLen > height + 25) {
@@ -1196,6 +1192,7 @@
       window.triggerSurge = function () {};
     }
 
+    // Discord Profile Sync
     const avatarEl = document.getElementById("dc-avatar");
     const dotEl = document.getElementById("dc-dot");
     const displayEl = document.getElementById("dc-display");
@@ -1305,6 +1302,7 @@
     loadDiscordProfile();
     setInterval(loadDiscordProfile, 15000);
 
+    // Interactive Command Shell
     const outputEl = document.getElementById("console-output");
     const formEl = document.getElementById("console-form");
     const inputEl = document.getElementById("console-input");
